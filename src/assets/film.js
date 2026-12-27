@@ -52,11 +52,11 @@
     var g = gen; state[i] = 1; going++;
     fetch(ROOT + "ride/" + set + "/" + pad(i) + ".webp").then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { going--; if (g !== gen) return; blobs[i] = b; state[i] = 2; if (Math.abs(i - cur) < 16) decode(i); pump(); }, function () { going--; if (g === gen) state[i] = 9; pump(); });
   }
-  var plain = false, decoding = 0;
+  var plain = false, decoding = 0, fresh = [];
   function decode(i) {
     if (state[i] !== 2 || decoding > 4) return; var g = gen; state[i] = 3; decoding++;
     var opt = { premultiplyAlpha: "none", colorSpaceConversion: "none" }, p = plain ? createImageBitmap(blobs[i]) : createImageBitmap(blobs[i], opt).catch(function () { plain = true; return createImageBitmap(blobs[i]); });
-    p.then(function (b) { decoding--; if (g !== gen) { b.close && b.close(); return; } bitmaps[i] = b; state[i] = 4; dirty = true; near(); }, function () { decoding--; if (g === gen) state[i] = 9; });
+    p.then(function (b) { decoding--; if (g !== gen) { b.close && b.close(); return; } bitmaps[i] = b; state[i] = 4; fresh.push(i); near(); }, function () { decoding--; if (g === gen) state[i] = 9; });
   }
   var KEEP = 26;
   function near() {
@@ -64,7 +64,7 @@
     for (j = 0; j <= 12 && decoding < 5; j++) { i = c + j * dir; if (state[i] === 2) decode(i); i = c - j * dir; if (j < 7 && state[i] === 2) decode(i); }
     if (decoding < 2) for (i = FROM; i <= TO; i += 8) if (state[i] === 2 && Math.abs(i - c) < 40) { decode(i); break; }
     var have = []; for (i = FROM; i <= TO; i++) if (state[i] === 4) have.push(i);
-    if (have.length > KEEP) { have.sort(function (a, b) { return Math.abs(b - c) - Math.abs(a - c); }); have.slice(0, have.length - KEEP).forEach(function (k) { bitmaps[k].close && bitmaps[k].close(); bitmaps[k] = null; state[k] = 2; painter && painter.drop(k); }); }
+    if (have.length > KEEP) { have.sort(function (a, b) { return Math.abs(b - c) - Math.abs(a - c); }); have.slice(0, have.length - KEEP).forEach(function (k) { if (bitmaps[k] && bitmaps[k].close) bitmaps[k].close(); bitmaps[k] = null; state[k] = 2; painter && painter.drop(k); }); }
   }
 
   /* ---- motion between frames ---- */
@@ -109,6 +109,7 @@
       "void main(){vec2 uv=v*cover.xy+cover.zw;vec2 f=texture(F,uv).rg*on;uv+=ptr*(.0025+.010*clamp(abs(f.x)*7.,0.,1.));",
       "vec2 ua=uv-t*f,ub=uv+(1.-t)*f;vec3 a=texture(A,ua).rgb,b=texture(B,ub).rgb;",
       "float d=length(a-b),w=mix(.5,.10,smoothstep(.10,.42,d)),k=smoothstep(.5-w,.5+w,t);float ia=inb(ua)+.002,ib=inb(ub)+.002;k=k*ib/(k*ib+(1.-k)*ia);if(on<.5)k=step(.5,t);vec3 c=mix(a,b,k);",
+      "vec2 e=1./vec2(textureSize(A,0));vec3 n=k<.5?texture(A,ua+vec2(e.x,0)).rgb+texture(A,ua-vec2(e.x,0)).rgb+texture(A,ua+vec2(0,e.y)).rgb+texture(A,ua-vec2(0,e.y)).rgb:texture(B,ub+vec2(e.x,0)).rgb+texture(B,ub-vec2(e.x,0)).rgb+texture(B,ub+vec2(0,e.y)).rgb+texture(B,ub-vec2(0,e.y)).rgb;c=clamp(c+((k<.5?a:b)-n*.25)*.55,0.,1.);",
       "vec2 q=vec2(v.x*asp,v.y);float m=smoothstep(.42,.86,fbm(q*vec2(1.7,4.2)+vec2(time*.020,time*.004)))*smoothstep(.10,.40,v.y)*smoothstep(1.02,.62,v.y);c=mix(c,sky,m*(.16+.62*wx.x));c=mix(c,sky,wx.x*.20);",
       "if(wx.z>.001){c=mix(c,pow(c,vec3(.90))*vec3(1.13,1.05,.90),wx.z);}",
       "if(wx.y>.001){float l=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(l),c,.62)*vec3(.60,.70,.76)+vec3(.02,.03,.04),wx.y);float r=rain(q,26.,2.3)*.30+rain(q+3.1,46.,3.0)*.20+rain(q+8.7,80.,3.8)*.13;c+=r*wx.y*vec3(.86,.93,.96);}",
@@ -119,12 +120,17 @@
       "in float a;in float g;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float k=mix(smoothstep(1.,.2,d),smoothstep(1.,.0,d)*.35+smoothstep(.32,.05,d),g);vec3 c=mix(vec3(1.,.96,.86),vec3(1.,.86,.36),g);o=vec4(c,0.)*k*a;}");
     gl.bindVertexArray(gl.createVertexArray()); gl.disable(gl.DEPTH_TEST);
     function tex(l) { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, l || gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; }
-    var up = {}, free = [], flowTex = tex(), flowKey = "", zero = tex(), birdTex = null, birdReady = false, fw = 0;
+    var up = {}, free = [], made = 0, dim = null, flowTex = tex(), flowKey = "", zero = tex(), birdTex = null, birdReady = false, fw = 0;
     gl.bindTexture(gl.TEXTURE_2D, zero); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    function frame(i) {
-      if (up[i]) return up[i]; var b = bitmaps[i]; if (!b) return null; var x = free.pop(), fresh = !x || x.w !== b.width; if (!x) x = { t: tex() };
-      gl.bindTexture(gl.TEXTURE_2D, x.t); if (fresh) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); x.w = b.width; x.h = b.height; } else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); up[i] = x; return x;
+    // pictures live on the card: room is made ahead of time, and copying one in is then almost free
+    function room(w, h) { var x = { t: tex(), w: w, h: h }; gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); made++; return x; }
+    function put(i) {
+      var b = bitmaps[i], x = null, k; if (!b || up[i]) return; dim = [b.width, b.height];
+      for (k = free.length - 1; k >= 0; k--) if (free[k].w === b.width && free[k].h === b.height) { x = free.splice(k, 1)[0]; break; }
+      if (!x) { if (free.length) { gl.deleteTexture(free.pop().t); made--; } x = room(b.width, b.height); }
+      gl.bindTexture(gl.TEXTURE_2D, x.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); up[i] = x; b.close && b.close(); bitmaps[i] = 1;
     }
+    function frame(i) { if (!up[i]) put(i); return up[i]; }
     function motion(a, b) {
       var key = set + a + "-" + b; if (key === flowKey) return true; if (!flow || b - a > 8 || b > flow.n) return false;
       var n = flow.w * flow.h, F = new Float32Array(n * 2); for (var k = a; k < b; k++) { var o = k * n * 2; for (var i = 0; i < n; i++) { F[i * 2] += flow.d[o + i] / flow.q; F[i * 2 + 1] += flow.d[o + n + i] / flow.q; } }
@@ -133,12 +139,14 @@
     var im = new Image(); im.onload = function () { birdTex = tex(); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, birdTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); birdReady = true; dirty = true; };
     if (!still) im.src = ROOT + "ride/bird-" + (Math.min(window.innerWidth, window.innerHeight) < 700 ? "p" : "l") + ".webp";
     return {
+      spare: function (n) { if (dim && made < n) free.push(room(dim[0], dim[1])); },
+      put: put, has: function (i) { return !!up[i]; },
       drop: function (i) { if (up[i]) { free.push(up[i]); delete up[i]; } },
-      reset: function () { Object.keys(up).forEach(function (i) { free.push(up[i]); }); up = {}; flowKey = ""; fw = 0; },
+      reset: function () { Object.keys(up).forEach(function (i) { free.push(up[i]); }); free.forEach(function (x) { gl.deleteTexture(x.t); }); free = []; made = 0; up = {}; flowKey = ""; fw = 0; },
       draw: function (a, b, t, u, s) {
         var A = frame(a), B = b === a ? A : frame(b); if (!A || !B) return false; var on = b !== a && motion(a, b);
         gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); gl.useProgram(film.p); var U = film.u, sa = W / H, ia = A.w / A.h, cx = 1, cy = 1; if (sa > ia) cy = ia / sa; else cx = sa / ia;
-        gl.uniform4f(U.cover, cx * 0.985, cy * 0.985, (1 - cx * 0.985) * (set === "l" ? 0.60 : 0.5), (1 - cy * 0.985) * (set === "l" ? 0.5 : 0.38)); gl.uniform1f(U.t, t); gl.uniform1f(U.on, on ? 1 : 0); gl.uniform1f(U.time, s.time); gl.uniform1f(U.asp, sa); gl.uniform2f(U.ptr, s.px, s.py); gl.uniform3f(U.wx, weather.mist, weather.rain, weather.sun); gl.uniform3fv(U.sky, hue(SKY, u));
+        gl.uniform4f(U.cover, cx * 0.985, cy * 0.985, (1 - cx * 0.985) * (set === "l" ? 0.60 : 0.5), (1 - cy * 0.985) * (set === "l" ? 0.66 : 0.38)); gl.uniform1f(U.t, t); gl.uniform1f(U.on, on ? 1 : 0); gl.uniform1f(U.time, s.time); gl.uniform1f(U.asp, sa); gl.uniform2f(U.ptr, s.px, s.py); gl.uniform3f(U.wx, weather.mist, weather.rain, weather.sun); gl.uniform3fv(U.sky, hue(SKY, u));
         [[film.u.A, A.t], [film.u.B, B.t], [film.u.F, on ? flowTex : zero]].forEach(function (x, i) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x[1]); gl.uniform1i(x[0], i); }); gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         if (s.bird && birdReady) { gl.useProgram(sprite.p); U = sprite.u; var q = s.bird; gl.bindTexture(gl.TEXTURE_2D, birdTex); gl.uniform1i(U.S, 0); gl.uniform4f(U.box, q.x, q.y, q.w, q.w * (480 / 512) * sa); gl.uniform1f(U.res, sa); gl.uniform2f(U.rot, Math.cos(q.r), Math.sin(q.r)); gl.uniform1f(U.flip, q.flip); gl.uniform2f(U.cell, q.f % 6, Math.floor(q.f / 6)); gl.uniform3fv(U.tint, hue(BIRD, u)); gl.uniform1f(U.al, q.a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
@@ -149,14 +157,14 @@
   }
   function simple() {
     var c = canvas.getContext("2d"); if (!c) return null;
-    return { drop: function () {}, reset: function () {}, draw: function (a, b, t) { var m = bitmaps[t > 0.5 ? b : a]; if (!m) return false; var k = Math.max(canvas.width / m.width, canvas.height / m.height), w = m.width * k, h = m.height * k; c.drawImage(m, (canvas.width - w) * (set === "l" ? 0.6 : 0.5), (canvas.height - h) * (set === "l" ? 0.5 : 0.38), w, h); return true; } };
+    return { drop: function () {}, reset: function () {}, put: function () {}, spare: function () {}, draw: function (a, b, t) { var m = bitmaps[t > 0.5 ? b : a]; if (!m) return false; var k = Math.max(canvas.width / m.width, canvas.height / m.height), w = m.width * k, h = m.height * k; c.drawImage(m, (canvas.width - w) * (set === "l" ? 0.6 : 0.5), (canvas.height - h) * (set === "l" ? 0.66 : 0.38), w, h); return true; } };
   }
 
   /* ---- layout ---- */
   function size() {
     W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 2 : 1.6); var k = Math.min(1, 1920 / (W * dpr));
     canvas.width = Math.round(W * dpr * k); canvas.height = Math.round(H * dpr * k); var s = W / H < 0.9 ? "p" : "l";
-    if (s !== set) { set = s; gen++; bitmaps.forEach(function (b) { b && b.close && b.close(); }); blobs = []; state = []; bitmaps = []; flow = null; going = 0; decoding = 0; KEEP = s === "p" ? 22 : 26; painter && painter.reset(); shown = null; if (still) stills(); else { pump(); loadFlow(); } }
+    if (s !== set) { set = s; gen++; bitmaps.forEach(function (b) { b && b.close && b.close(); }); blobs = []; state = []; bitmaps = []; fresh = []; flow = null; going = 0; decoding = 0; KEEP = s === "p" ? 22 : 26; painter && painter.reset(); shown = null; if (still) stills(); else { pump(); loadFlow(); } }
     measure(); aim(); dirty = true;
   }
   function stills() { (HOME ? CUM : [FROM, Math.round((FROM + TO) / 2), TO]).forEach(function (i) { if (!state[i]) get(i); }); }
@@ -180,6 +188,7 @@
     var gap = target - cur, step = gap * (1 - Math.exp(-dt * (Math.abs(gap) > 30 ? 5 : 7.5))), max = 110 * dt; step = clamp(step, -max, max); if (Math.abs(gap) < 0.004) step = gap; cur += step; vel = mix(vel, step / Math.max(dt, 0.001), 0.18);
     ["mist", "rain", "sun"].forEach(function (k) { weather[k] += (goalW[k] - weather[k]) * (1 - Math.exp(-dt * 2.2)); if (Math.abs(goalW[k] - weather[k]) < 0.002) weather[k] = goalW[k]; });
     px += (gx - px) * Math.min(1, dt * 3); py += (gy - py) * Math.min(1, dt * 3);
+    if (painter) { if (fresh.length) { var nx = fresh.shift(); if (state[nx] === 4) painter.put(nx); } else painter.spare(KEEP + 4); }
     near(); if ((fps = (fps + 1) % 10) === 0) pump();
     var a = -1, b = -1, i; for (i = Math.floor(cur + 1e-4); i >= FROM && i > cur - 24; i--) if (state[i] === 4) { a = i; break; } for (i = Math.ceil(cur - 1e-4); i <= TO && i < cur + 24; i++) if (state[i] === 4) { b = i; break; }
     if (a < 0) a = b; if (b < 0) b = a;
@@ -188,7 +197,7 @@
       var P = PATH[set], n = Math.min(Math.floor(u), 8), k = u - n; k = k * k * (3 - 2 * k); var e = 1 - Math.pow(1 - enter, 3), beat = clamp(1 + Math.abs(vel) * 0.028, 1, 2.1), glide = Math.sin(time * 0.33) > 0.72 && Math.abs(vel) < 2;
       if (glide && Math.abs((phase % 24) - 20.5) < 0.8) beat = 0; phase += dt * 27 * beat; flip = clamp(flip + (vel < -6 ? dt * 5 : vel > 2 ? -dt * 5 : 0), 0, 1); var arc = Math.sin(k * Math.PI);
       var bird = { x: mix(P[n][0], P[n + 1][0], k) + 0.012 * Math.sin(time * 0.5) - (1 - e) * 0.85, y: mix(P[n][1], P[n + 1][1], k) + 0.010 * Math.sin(time * 0.9) + arc * 0.035 + (1 - e) * 0.16, w: mix(P[n][2], P[n + 1][2], k) * (1 - 0.12 * arc), r: -0.05 + clamp(vel * 0.004, -0.10, 0.10) + 0.03 * Math.sin(time * 0.7) - (1 - e) * 0.18, flip: flip > 0.5 ? 1 : 0, f: Math.floor(phase) % 24, a: 1 };
-      bird.w *= 0.35 + 0.65 * Math.abs(1 - 2 * flip); if (flip > 0.5) bird.r = -bird.r;
+      if (set === "l") bird.w *= Math.min(1, 1.85 / (W / H)); bird.y = Math.max(bird.y, 70 / H + bird.w * W / H * 0.40); bird.w *= 0.35 + 0.65 * Math.abs(1 - 2 * flip); if (flip > 0.5) bird.r = -bird.r;
       if (painter.draw(a, b, clamp(t, 0, 1), u, { time: time, px: px, py: py, bird: bird })) show();
     }
     requestAnimationFrame(tick);
@@ -200,7 +209,7 @@
   if (!painter) painter = simple();
   if (typeof createImageBitmap === "undefined" || !painter) return;
   canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); box.classList.remove("on"); shown = null; visible = false; });
-  canvas.addEventListener("webglcontextrestored", function () { try { painter = gpu(); visible = true; wake(); } catch (e) {} });
+  canvas.addEventListener("webglcontextrestored", function () { try { painter = gpu(); set = ""; visible = true; size(); } catch (e) {} });
   size(); window.addEventListener("scroll", aim, { passive: true });
   var rs; window.addEventListener("resize", function () { clearTimeout(rs); rs = setTimeout(function () { if (box.clientWidth !== W || Math.abs(box.clientHeight - H) > 90) size(); else { measure(); aim(); } }, 140); });
   if (window.ResizeObserver) { var ro = new ResizeObserver(function () { measure(); aim(); }); ro.observe(document.getElementById("main")); }

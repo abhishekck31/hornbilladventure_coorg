@@ -27,7 +27,7 @@ legend,.field,.date{font-weight:700;padding:0;font-size:17px}
 /* ---- the film ---- */
 .film{position:fixed;inset:0;height:100vh;height:100lvh;overflow:hidden;background:#dfe6e0;z-index:-1;view-transition-name:film}
 .film img,.film canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
-.film img{object-fit:cover;object-position:60% 50%}
+.film img{object-fit:cover;object-position:60% 66%}
 .film canvas{opacity:0;transition:opacity .5s}.film.on canvas{opacity:1}
 
 /* ---- buttons ---- */
@@ -57,7 +57,10 @@ section{position:relative}
 .scene{min-height:185vh;min-height:185svh;padding:0 var(--side);display:flex;align-items:flex-start}
 .scene>.sign{position:sticky;top:calc(50vh - 150px);top:calc(50svh - 150px)}
 .scene[id]{scroll-margin-top:-40vh;scroll-margin-top:-40svh}
-.scene.hero{min-height:calc(100vh - var(--toph));min-height:calc(100svh - var(--toph));margin-bottom:70vh;padding-top:clamp(20px,6vh,64px);scroll-margin-top:var(--toph);background:radial-gradient(56% 78% at 14% 34%,rgba(243,244,238,.94) 34%,rgba(243,244,238,0))}
+.scene.hero{min-height:calc(100vh - var(--toph));min-height:calc(100svh - var(--toph));margin-bottom:70vh;padding-top:clamp(20px,6vh,64px);scroll-margin-top:var(--toph)}
+/* mist behind the words, thinning out towards the park */
+.hero::before,.last::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-34vh;pointer-events:none;background:linear-gradient(90deg,rgba(240,241,235,.97),rgba(240,241,235,.95) 33%,rgba(240,241,235,0) 63%);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+.scene>.intro{position:relative}
 .inner .scene.hero{margin-bottom:16vh}
 .intro{max-width:min(48vw,690px)}
 .hero h1 span{display:block}
@@ -78,8 +81,7 @@ section{position:relative}
 .rail a::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--white);border:3px solid var(--green);transition:width .2s,height .2s}
 .rail a[aria-current]::after{background:var(--gold);width:18px;height:18px}
 .rail span{position:absolute;right:52px;top:2px;height:32px;padding:6px 12px 0;background:var(--white);border-radius:6px;font-size:16px;line-height:1.3;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none}
-.rail a[aria-current] span,.rail a:hover span,.rail a:focus-visible span{opacity:1}
-.rail a:hover span,.rail a:focus-visible span{z-index:1}
+.rail a:hover span,.rail a:focus-visible span{opacity:1}
 .rainbtn{position:fixed;right:var(--side);bottom:24px;z-index:30;min-height:46px;padding:9px 16px 7px;border:0;border-radius:6px;background:var(--white);color:var(--green);font:700 16px/1.1 var(--type);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .riding .rainbtn{opacity:1;visibility:visible}
 .rainbtn[aria-pressed=true]{background:var(--green);color:var(--white)}
@@ -198,7 +200,8 @@ details p{padding:0 40px 20px 0;max-width:42em}
 .near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(28px,5vw,72px)}
 
 /* ---- the end of the road ---- */
-.scene.last{min-height:112vh;min-height:112svh;align-items:center;margin-top:12vh;background:radial-gradient(56% 60% at 14% 46%,rgba(250,236,220,.92) 30%,rgba(250,236,220,0))}
+.scene.last{min-height:112vh;min-height:112svh;align-items:center;margin-top:12vh}
+.last::before{bottom:0;background:linear-gradient(90deg,rgba(246,236,222,.92),rgba(246,236,222,.82) 22%,rgba(246,236,222,0) 54%);-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
 .last h2{font-size:clamp(44px,6vw,92px);max-width:8em;color:var(--black);line-height:.92}
 footer{position:relative;background:var(--green);color:var(--white);padding:56px 0 48px}
 footer::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--band)}
@@ -226,12 +229,14 @@ footer p+p{margin-top:8px}
   .film img{object-position:50% 38%}
   .scene{min-height:190vh;min-height:190svh;align-items:flex-end}
   .scene>.sign{top:auto;bottom:calc(var(--dockh) + 14px)}
-  .scene.hero{flex-direction:column;align-items:flex-start;justify-content:space-between;padding-top:22px;padding-bottom:calc(var(--dockh) + 22px);background:linear-gradient(rgba(240,242,236,.92),rgba(240,242,236,.6) 34%,rgba(240,242,236,0) 50%)}
+  .scene.hero{flex-direction:column;align-items:flex-start;justify-content:space-between;padding-top:22px;padding-bottom:calc(var(--dockh) + 22px)}
+  .hero::before{bottom:0;background:linear-gradient(rgba(240,242,236,.94),rgba(240,242,236,.66) 34%,rgba(240,242,236,0) 52%);-webkit-mask:none;mask:none}
   .intro{max-width:36em}
   .hero .facts{background:var(--white);padding:10px 14px 8px;border-radius:4px;width:fit-content}
   .home .hero .intro{display:flex;flex-direction:column;flex:1;align-items:flex-start}.home .hero .btns{margin-top:auto}
   .rainbtn{top:calc(var(--toph) + 14px);bottom:auto;right:14px}.rail{display:none}
-  .scene.last{align-items:flex-start;padding-top:12vh;background:linear-gradient(rgba(250,236,220,0),rgba(250,236,220,.86) 12%,rgba(250,236,220,.5) 40%,rgba(250,236,220,0) 56%)}
+  .scene.last{align-items:flex-start;padding-top:14vh}
+  .last::before{background:linear-gradient(rgba(250,236,220,0),rgba(250,236,220,.88) 14%,rgba(250,236,220,.55) 40%,rgba(250,236,220,0) 56%);-webkit-mask:none;mask:none}
 }
 @media(max-width:760px){
   :root{--dockh:70px;--toph:56px;--side:14px;--open:40vh}
