@@ -122,7 +122,7 @@
       "vec3 la=a,lb=b;if(hd.x>.001)a=mix(a,texture(X,ua).rgb,hd.x);if(hd.y>.001)b=mix(b,texture(X,ub).rgb,hd.y);",
       "float d=length(a-b),w=mix(.5,.10,smoothstep(.10,.42,d)),k=smoothstep(.5-w,.5+w,t);float ia=inb(ua)+.002,ib=inb(ub)+.002;k=k*ib/(k*ib+(1.-k)*ia);if(on<.5)k=step(.5,t);vec3 c=mix(a,b,k);",
       "vec2 e=1./vec2(textureSize(A,0));vec3 n=k<.5?texture(A,ua+vec2(e.x,0)).rgb+texture(A,ua-vec2(e.x,0)).rgb+texture(A,ua+vec2(0,e.y)).rgb+texture(A,ua-vec2(0,e.y)).rgb:texture(B,ub+vec2(e.x,0)).rgb+texture(B,ub-vec2(e.x,0)).rgb+texture(B,ub+vec2(0,e.y)).rgb+texture(B,ub-vec2(0,e.y)).rgb;c=clamp(c+((k<.5?la:lb)-n*.25)*.5*(1.-(k<.5?hd.x:hd.y)),0.,1.);",
-      "vec2 q=vec2(v.x*asp,v.y);float m=smoothstep(.42,.86,fbm(q*vec2(1.7,4.2)+vec2(time*.020,time*.004)))*smoothstep(.10,.40,v.y)*smoothstep(1.02,.62,v.y);c=mix(c,sky,m*(.16+.62*wx.x));c=mix(c,sky,wx.x*.20);",
+      "vec2 q=vec2(v.x*asp,v.y);float m=smoothstep(.42,.86,fbm(q*vec2(1.7,4.2)+vec2(time*.020,time*.004)))*smoothstep(.10,.40,v.y)*smoothstep(1.02,.62,v.y);c=mix(c,sky,m*(.07+.71*wx.x));c=mix(c,sky,wx.x*.20);",
       "if(wx.z>.001){c=mix(c,pow(c,vec3(.90))*vec3(1.13,1.05,.90),wx.z);}",
       "if(wx.y>.001){float l=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(l),c,.62)*vec3(.60,.70,.76)+vec3(.02,.03,.04),wx.y);float r=rain(q,26.,2.3)*.30+rain(q+3.1,46.,3.0)*.20+rain(q+8.7,80.,3.8)*.13;c+=r*wx.y*vec3(.86,.93,.96);}",
       "o=vec4(c,1.);}"].join("\n"));
