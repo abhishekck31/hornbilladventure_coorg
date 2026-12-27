@@ -1,7 +1,7 @@
 // Builds the site into dist/. No packages needed: node build.mjs
 //   SITE_URL=https://example.com node build.mjs   sets the address used for search engines
 //   node build.mjs --relative                      makes a copy that also works from a sub-folder
-import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, rm, cp } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,9 @@ const css = await readFile(join(root, 'src/assets/style.css'), 'utf8');
 const film = await readFile(join(root, 'src/assets/film.js'), 'utf8');
 const app = data + (await readFile(join(root, 'src/assets/app.js'), 'utf8'));
 const assets = { css: `assets/style.${hash(css)}.css`, film: `assets/film.${hash(film)}.js`, app: `assets/app.${hash(app)}.js` };
+// a film shape may hold every frame, or every second one with the player drawing the steps in between
+assets.step = {};
+for (const shape of ['l', 'p']) assets.step[shape] = (await readdir(join(root, 'public/ride', shape))).filter((f) => f.endsWith('.webp')).length > 100 ? 1 : 2;
 await mkdir(join(out, 'assets'), { recursive: true });
 await writeFile(join(out, assets.css), relative ? css.replace(/url\(\//g, 'url(../') : css);
 await writeFile(join(out, assets.film), film);

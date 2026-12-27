@@ -94,7 +94,7 @@ ${cfg.cloudflareAnalyticsToken ? `<script defer src="https://static.cloudflarein
 </head>
 <body class="${page.path === '/' ? 'home' : 'inner'}" data-wa="${esc(cfg.whatsapp)}">
 <a class="skip" href="#main">${kn ? 'ವಿಷಯಕ್ಕೆ ಹೋಗಿ' : 'Skip to the page'}</a>
-<div class="film" id="film" data-from="${page.film?.from ?? 0}" data-to="${page.film?.to ?? 168}" aria-hidden="true">
+<div class="film" id="film" data-from="${page.film?.from ?? 0}" data-to="${page.film?.to ?? 168}" data-step-l="${assets.step?.l ?? 1}" data-step-p="${assets.step?.p ?? 1}" aria-hidden="true">
   <picture><source media="(max-aspect-ratio: 9/10)" srcset="/ride/p/${first}.webp"><img src="/ride/l/${first}.webp" alt="" width="1280" height="720" fetchpriority="high"></picture>
   <canvas></canvas>
 </div>
