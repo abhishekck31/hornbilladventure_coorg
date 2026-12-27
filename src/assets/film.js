@@ -101,7 +101,7 @@
   function hue(T, u) { var i = Math.min(Math.floor(u), T.length - 2), t = u - i; return typeof T[0] === "number" ? mix(T[i], T[i + 1], t) : [0, 1, 2].map(function (k) { return mix(T[i][k], T[i + 1][k], t); }); }
   // the hornbill: place on screen (0..1) and size, per stop
   var PATH = { l: [[0.70, 0.25, 0.27], [0.76, 0.24, 0.24], [0.71, 0.20, 0.22], [0.62, 0.18, 0.21], [0.76, 0.19, 0.22], [0.66, 0.24, 0.25], [0.82, 0.22, 0.17], [0.16, 0.24, 0.16], [0.86, 0.26, 0.15], [0.70, 0.26, 0.28]],
-    p: [[0.60, 0.475, 0.60], [0.52, 0.20, 0.52], [0.50, 0.21, 0.50], [0.36, 0.22, 0.48], [0.56, 0.17, 0.48], [0.50, 0.25, 0.54], [0.60, 0.20, 0.36], [0.40, 0.20, 0.34], [0.60, 0.20, 0.34], [0.52, 0.27, 0.60]] };
+    p: [[0.60, 0.475, 0.60], [0.52, 0.20, 0.52], [0.50, 0.21, 0.50], [0.36, 0.22, 0.48], [0.56, 0.17, 0.48], [0.50, 0.25, 0.54], [0.60, 0.20, 0.36], [0.40, 0.20, 0.34], [0.60, 0.20, 0.34], [0.62, 0.55, 0.50]] };
 
   // the board covers the lower half of a phone, so there the camera leans in and the action moves up above it;
   // a wide, short screen cuts the picture above and below, and by the river the sky matters more than the grass
