@@ -222,7 +222,7 @@ ${others(['quad', 'kart', 'rifle'])}`,
 
   const kartFaq = [['What does a mud kart ride cost?', `${rs('kart')} for two people, for 3 laps.`], ['I am coming alone. Can I still ride?', 'The price is for two people. Message the park and ask how they handle one person or an odd number.'], ['What is the difference between a mud kart and a quad bike?', `You sit down inside a kart and steer with a wheel, on a lap track. A quad is a four-wheeled bike with handlebars, and you ride it for 1.3 km with a guide. The quad is ${rs('quad')} per person.`], ['Will we get muddy?', 'Expect to. Wear clothes you do not mind washing twice, and bring a dry set for the drive back.'], FAQ.age, FAQ.rain];
   const kart = inner({
-    path: '/mud-kart-coorg/', crumb: 'Mud kart', game: 'kart', film: { from: 20, to: 36 },
+    path: '/mud-kart-coorg/', crumb: 'Mud kart', game: 'kart', film: { from: 62, to: 86 },
     title: `Mud Kart in Coorg, ${rs('kart')} for Two | Hornbill Adventures`,
     description: `Mud karting near Kushalnagar, Coorg: ${rs('kart')} for two people, for 3 laps of the mud track. Open every day, 9 AM to 8 PM. Book on WhatsApp or call.`,
     h1: 'Mud kart in Coorg', lead: 'Three laps of mud, priced for two. One of you drives and the other one has opinions.',
