@@ -61,15 +61,18 @@
   function decode(i) {
     if (state[i] !== 2 || decoding > 4) return; var g = gen; state[i] = 3; decoding++;
     var opt = { premultiplyAlpha: "none", colorSpaceConversion: "none" }, p = plain ? createImageBitmap(blobs[i]) : createImageBitmap(blobs[i], opt).catch(function () { plain = true; return createImageBitmap(blobs[i]); });
-    p.then(function (b) { decoding--; if (g !== gen) { b.close && b.close(); return; } bitmaps[i] = b; state[i] = 4; fresh.push(i); near(); }, function () { decoding--; if (g === gen) state[i] = 9; });
+    p.then(function (b) { decoding--; if (g !== gen) { b.close && b.close(); return; } bitmaps[i] = b; state[i] = 4; fresh.push(i); near(); wake(); }, function () { decoding--; if (g === gen) state[i] = 9; });
   }
-  var KEEP = 26;
+  var KEEP = 28;
   function near() {
     var c = Math.round(cur), dir = vel < -0.02 ? -1 : 1, j, i;
+    // what the next moments may need: twelve frames ahead, six behind, and a thin row further out
+    function wanted(i) { var d = (i - c) * dir; return (d <= 12 && d >= -6) || (i % 8 === 0 && Math.abs(d) < 32); }
     for (j = 0; j <= 12 && decoding < 5; j++) { i = c + j * dir; if (state[i] === 2) decode(i); i = c - j * dir; if (j < 7 && state[i] === 2) decode(i); }
-    if (decoding < 2) for (i = FROM; i <= TO; i += 8) if (state[i] === 2 && Math.abs(i - c) < 40) { decode(i); break; }
+    if (decoding < 2) for (i = FROM + (8 - FROM % 8) % 8; i <= TO; i += 8) if (state[i] === 2 && wanted(i)) { decode(i); break; }
+    // a frame that is still wanted is never thrown out, or it would be decoded again at once, for ever
     var have = []; for (i = FROM; i <= TO; i++) if (state[i] === 4) have.push(i);
-    if (have.length > KEEP) { have.sort(function (a, b) { return Math.abs(b - c) - Math.abs(a - c); }); have.slice(0, have.length - KEEP).forEach(function (k) { if (bitmaps[k] && bitmaps[k].close) bitmaps[k].close(); bitmaps[k] = null; state[k] = 2; painter && painter.drop(k); }); }
+    if (have.length > KEEP) { var far = have.filter(function (i) { return !wanted(i); }).sort(function (a, b) { return Math.abs(b - c) - Math.abs(a - c); }); far.slice(0, have.length - KEEP).forEach(function (k) { if (bitmaps[k] && bitmaps[k].close) bitmaps[k].close(); bitmaps[k] = null; state[k] = 2; painter && painter.drop(k); }); }
   }
 
   /* ---- when the page rests, the same picture in full size ---- */
@@ -112,7 +115,7 @@
   /* ---- drawing with the graphics card ---- */
   var painter = null, live = false;
   function gpu() {
-    var gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power", desynchronized: false }); if (!gl) return null;
+    var gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power", desynchronized: false, failIfMajorPerformanceCaveat: true }); if (!gl) return null; // without a graphics card the plain canvas is quicker
     function prog(v, f) {
       var p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (s) { var o = gl.createShader(s[0]); gl.shaderSource(o, "#version 300 es\nprecision highp float;\n" + s[1]); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); });
       gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -188,7 +191,7 @@
   function size() {
     W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 2 : 1.6); var k = Math.min(1, 1920 / (W * dpr)) * ease;
     canvas.width = Math.round(W * dpr * k); canvas.height = Math.round(H * dpr * k); var s = W / H < 0.9 ? "p" : "l";
-    if (s !== set) { set = s; ODD = +box.dataset["odd" + s.toUpperCase()] || 0; gen++; bitmaps.forEach(function (b) { b && b.close && b.close(); }); blobs = []; state = []; bitmaps = []; fresh = []; flow = null; going = 0; decoding = 0; KEEP = s === "p" ? 22 : 26; hdWant = hdHave = -1; hdLess = false; painter && painter.reset(); shown = null; if (still) stills(); else { pump(); loadFlow(); } }
+    if (s !== set) { set = s; ODD = +box.dataset["odd" + s.toUpperCase()] || 0; gen++; bitmaps.forEach(function (b) { b && b.close && b.close(); }); blobs = []; state = []; bitmaps = []; fresh = []; flow = null; going = 0; decoding = 0; KEEP = 28; hdWant = hdHave = -1; hdLess = false; painter && painter.reset(); shown = null; if (still) stills(); else { pump(); loadFlow(); } }
     measure(); aim(); dirty = true;
   }
   function stills() { (HOME ? CUM : [FROM, 2 * Math.round((FROM + TO) / 4), TO]).forEach(function (i) { if (!state[i]) get(i); }); }
@@ -203,11 +206,13 @@
   var rail = [].slice.call(document.querySelectorAll("#rail a"));
 
   /* ---- the loop ---- */
-  var running = false, shown = null, phase = 0, flip = 0, px = 0, py = 0, gx = 0, gy = 0, enter = 0, fps = 0;
+  var running = false, shown = null, phase = 0, flip = 0, px = 0, py = 0, gx = 0, gy = 0, enter = 0, fps = 0, heavy = 0, lazy = false;
   function wake() { if (!running && visible) { running = true; last = 0; requestAnimationFrame(tick); } }
   function tick(ts) {
     if (!visible) { running = false; return; }
-    var dt = last ? Math.min((ts - last) / 1000, 0.06) : 0.016; now = ts; last = ts;
+    var raw = last ? ts - last : 0, dt = last ? Math.min(raw / 1000, 0.06) : 0.016; now = ts; last = ts;
+    // very slow: first a much smaller picture, then drawing only while something changes
+    if (raw > 130 && raw < 3000) { if (++heavy > 7) { heavy = 0; if (ease > 0.5) { ease = 0.45; size(); } else lazy = true; } } else if (raw && raw < 60) heavy = Math.max(0, heavy - 1);
     // a page that cannot keep up gets a smaller picture; a board that hides the film gets fewer redraws
     if (enter === 1 && !covered) { seen++; if (dt > 0.026) late++; if (seen > 90) { if (late > 45 && ease > 0.5) { ease *= 0.75; size(); } seen = late = 0; } }
     if (!still && covered && Math.abs(vel) < 0.6 && (skip = (skip + 1) % 4)) { last = ts - dt * 1000; requestAnimationFrame(tick); return; }
@@ -230,13 +235,14 @@
       if (set === "l") bird.w *= Math.min(1, 1.85 / (W / H)); bird.y = Math.max(bird.y, 70 / H + bird.w * W / H * 0.40, set === "p" && k < 1 && n === 0 ? mix((leadB + 6) / H + bird.w * W / H * 0.36, 0, Math.min(1, k * 2)) : 0); bird.w *= 0.35 + 0.65 * Math.abs(1 - 2 * flip); if (flip > 0.5) bird.r = -bird.r;
       if (painter.draw(a, b, clamp(t, 0, 1), u, { time: time, px: px, py: py, bird: bird, hd: hdHave >= 0 ? hdMix : 0 })) show();
     }
+    if (lazy && ts - idleAt > 500 && weather.mist === goalW.mist && weather.rain === goalW.rain && weather.sun === goalW.sun && cur === target && shown && !fresh.length && !decoding && going === 0 && hdMix === 1) { running = false; return; }
     requestAnimationFrame(tick);
   }
   function show() { if (!shown) { shown = true; box.classList.add("on"); } }
 
   /* ---- start ---- */
   try { painter = gpu(); } catch (err) { painter = null; if (window.console) console.warn("film: plain drawing,", err.message); var c2 = canvas.cloneNode(); canvas.replaceWith(c2); canvas = c2; }
-  live = !!painter; if (!painter) painter = simple();
+  live = !!painter; if (!painter) { painter = simple(); lazy = true; }
   if (typeof createImageBitmap === "undefined" || !painter) return;
   canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); box.classList.remove("on"); shown = null; visible = false; });
   canvas.addEventListener("webglcontextrestored", function () { try { painter = gpu(); set = ""; visible = true; size(); } catch (e) {} });
