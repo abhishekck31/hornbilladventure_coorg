@@ -145,7 +145,7 @@ export function pages(cfg) {
       <ul class="places" id="places">${PLACES.map((p) => `<li><button type="button"><span>${p.name}</span><b>about ${p.km} km</b></button></li>`).join('')}</ul>
       <p class="fine">Straight-line distances. The road is longer. <a href="/things-to-do-near-kushalnagar/">Plan a full day around the park</a></p>
     </div>
-    <div class="compass"><svg id="map" viewBox="0 0 600 600" role="img" aria-label="Places around the park, drawn at their true direction and distance"></svg><img id="bird" src="/img/bird.webp" alt="" width="346" height="168" loading="lazy"></div>
+    <div class="compass"><svg id="map" viewBox="0 0 600 600" role="img" aria-label="Places around the park, drawn at their true direction and distance"></svg><img id="bird" src="/img/bird.webp" alt="" width="346" height="196" loading="lazy"></div>
   </div>
   <div class="way">
     <div><h3>Find us</h3><address>Hornbill Adventures<br>${PARK.street}<br>${PARK.town}, ${PARK.region} ${PARK.pin}</address><p>Google plus code ${PARK.pluscode}</p><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></div>

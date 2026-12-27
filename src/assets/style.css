@@ -54,10 +54,10 @@ legend,.field,.date{font-weight:700;padding:0;font-size:17px}
 
 /* ---- scenes: the film is in front, a signboard hangs beside it ---- */
 section{position:relative}
-.scene{min-height:185vh;min-height:185svh;padding:0 var(--side);display:flex;align-items:flex-start}
+.scene{min-height:185vh;min-height:185svh;padding:0 var(--side) 26vh;display:flex;align-items:flex-start}
 .scene>.sign{position:sticky;top:calc(50vh - 150px);top:calc(50svh - 150px)}
 .scene[id]{scroll-margin-top:-40vh;scroll-margin-top:-40svh}
-.scene.hero{min-height:calc(100vh - var(--toph));min-height:calc(100svh - var(--toph));margin-bottom:70vh;padding-top:clamp(20px,6vh,64px);scroll-margin-top:var(--toph)}
+.scene.hero{min-height:calc(100vh - var(--toph));min-height:calc(100svh - var(--toph));margin-bottom:70vh;padding-top:clamp(20px,6vh,64px);padding-bottom:0;scroll-margin-top:var(--toph)}
 /* mist behind the words, thinning out towards the park */
 .hero::before,.last::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-34vh;pointer-events:none;background:linear-gradient(90deg,rgba(240,241,235,.97),rgba(240,241,235,.95) 33%,rgba(240,241,235,0) 63%);-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
 .scene>.intro{position:relative}
@@ -200,7 +200,7 @@ details p{padding:0 40px 20px 0;max-width:42em}
 .near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(28px,5vw,72px)}
 
 /* ---- the end of the road ---- */
-.scene.last{min-height:112vh;min-height:112svh;align-items:center;margin-top:12vh}
+.scene.last{min-height:112vh;min-height:112svh;padding-bottom:0;align-items:center;margin-top:12vh}
 .last::before{bottom:0;background:linear-gradient(90deg,rgba(246,236,222,.92),rgba(246,236,222,.82) 22%,rgba(246,236,222,0) 54%);-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
 .last h2{font-size:clamp(44px,6vw,92px);max-width:8em;color:var(--black);line-height:.92}
 footer{position:relative;background:var(--green);color:var(--white);padding:56px 0 48px}
