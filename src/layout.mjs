@@ -29,6 +29,7 @@ function business(cfg, base) {
     description: 'Adventure park near Kushalnagar in Coorg with quad biking, paintball, a zip line, rope activities, archery and air rifle shooting.',
     ...(base ? { url: base + '/', image: [base + '/img/share.jpg'] } : {}),
     telephone: cfg.phone, currenciesAccepted: 'INR',
+    ...(offers.length ? { priceRange: `From ${rupees(Math.min(...offers.map((o) => +o.price)))}` } : {}),
     address: { '@type': 'PostalAddress', streetAddress: PARK.street, addressLocality: PARK.town, addressRegion: PARK.region, postalCode: PARK.pin, addressCountry: 'IN' },
     geo: { '@type': 'GeoCoordinates', latitude: PARK.lat, longitude: PARK.lng }, hasMap: cfg.maps,
     openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: PARK.opens, closes: PARK.closes },
