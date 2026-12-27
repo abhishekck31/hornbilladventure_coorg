@@ -7,12 +7,12 @@
   "cloudflareAnalyticsToken": "",
   "googleSiteVerification": "",
   "prices": {
-    "quad": { "price": 500, "unit": "for a 1.3 km ride" },
-    "paintball": { "price": 500, "unit": "for 60 paintballs" },
-    "zip": { "price": null, "unit": "" },
-    "rope": { "price": null, "unit": "" },
-    "archery": { "price": null, "unit": "" },
-    "rifle": { "price": null, "unit": "" }
+    "quad": { "price": 500, "for": 1, "includes": "1.3 km ride" },
+    "kart": { "price": 600, "for": 2, "includes": "3 laps" },
+    "paintball": { "price": 500, "for": 1, "includes": "60 paintballs" },
+    "target": { "price": 200, "for": 1, "includes": "20 paintballs" },
+    "archery": { "price": 150, "for": 1, "includes": "8 arrows" },
+    "rifle": { "price": 150, "for": 1, "includes": "10 shots" }
   },
   "rating": { "stars": 4.6, "total": 237, "five": 191, "four": 25, "three": 6, "two": 2, "one": 13, "read": "27 December 2026" }
 }

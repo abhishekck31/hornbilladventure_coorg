@@ -21,7 +21,7 @@ Everything a visitor might need changed sits in two files.
 | Phone, WhatsApp number, prices, Google rating, Instagram, map link, site address | `site.config.json` |
 | Games, common questions, places around the park, opening hours | `src/data.mjs` |
 
-A price left as `null` shows "Ask the price on WhatsApp". Fill in the number and a unit such as `"per person"`, and it appears on the price board, in the planner and in the search data together.
+Each game has a `price`, how many people that price is `for`, and what it `includes`. Change them there and the price board, the game pages, the planner, the Kannada page and the search data follow. The planner rounds up: a price for 2 is counted 3 times for 5 people. A price left as `null` shows "Ask the price on WhatsApp".
 
 Update `rating` by hand from the Google Maps listing now and then, with the day you read it.
 

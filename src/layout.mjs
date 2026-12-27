@@ -6,9 +6,10 @@ export const rupees = (n) => '₹' + n.toLocaleString('en-IN');
 export function tools(cfg) {
   const tel = 'tel:' + cfg.phone.replace(/[^+\d]/g, '');
   const wa = (text) => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`;
-  const price = (id) => cfg.prices[id] || { price: null, unit: '' };
-  const cost = (id) => (price(id).price ? `${rupees(price(id).price)} ${price(id).unit}` : 'Ask us the price');
-  return { tel, wa, price, cost };
+  const price = (id) => cfg.prices[id] || { price: null, for: 1, includes: '' };
+  const who = (id) => (price(id).for > 1 ? `for ${price(id).for} people` : 'per person');
+  const cost = (id) => (price(id).price ? `${rupees(price(id).price)} ${who(id)}, ${price(id).includes}` : 'Ask us the price');
+  return { tel, wa, price, who, cost };
 }
 
 const NAV = [
@@ -19,17 +20,19 @@ const NAV = [
 ];
 
 function business(cfg, base) {
-  const offers = GAMES.filter((g) => cfg.prices[g.id]?.price).map((g) => ({
-    '@type': 'Offer', price: String(cfg.prices[g.id].price), priceCurrency: 'INR', description: `${g.name}, ${cfg.prices[g.id].unit}`,
+  const t = tools(cfg), amounts = GAMES.map((g) => t.price(g.id).price).filter(Boolean);
+  const offers = GAMES.filter((g) => t.price(g.id).price).map((g) => ({
+    '@type': 'Offer', price: String(t.price(g.id).price), priceCurrency: 'INR', description: `${g.name}, ${t.price(g.id).includes}, ${t.who(g.id)}`,
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: String(t.price(g.id).price), priceCurrency: 'INR', referenceQuantity: { '@type': 'QuantitativeValue', value: t.price(g.id).for, unitText: t.price(g.id).for > 1 ? 'people' : 'person' } },
     itemOffered: { '@type': 'Service', name: g.name, areaServed: 'Kodagu (Coorg), Karnataka' },
   }));
   const id = base ? base + '/#park' : '#park';
   return {
     '@type': ['SportsActivityLocation', 'TouristAttraction'], '@id': id, name: PARK.name,
-    description: 'Adventure park near Kushalnagar in Coorg with quad biking, paintball, a zip line, rope activities, archery and air rifle shooting.',
+    description: 'Adventure park near Kushalnagar in Coorg with quad biking, mud karts, paintball, paintball target shooting, archery and air rifle shooting.',
     ...(base ? { url: base + '/', image: [base + '/img/share.jpg'] } : {}),
     telephone: cfg.phone, currenciesAccepted: 'INR',
-    ...(offers.length ? { priceRange: `From ${rupees(Math.min(...offers.map((o) => +o.price)))}` } : {}),
+    ...(offers.length ? { priceRange: `${rupees(Math.min(...amounts))} to ${rupees(Math.max(...amounts))}` } : {}),
     address: { '@type': 'PostalAddress', streetAddress: PARK.street, addressLocality: PARK.town, addressRegion: PARK.region, postalCode: PARK.pin, addressCountry: 'IN' },
     geo: { '@type': 'GeoCoordinates', latitude: PARK.lat, longitude: PARK.lng }, hasMap: cfg.maps,
     openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: PARK.opens, closes: PARK.closes },
@@ -114,7 +117,7 @@ ${page.body}
   <div class="wrap">
     <p class="name"><b>Hornbill</b> <span>Adventures</span></p>
     <div class="cols4">
-      <div><h2>Games</h2><ul><li><a href="/quad-biking-coorg/">Quad biking in Coorg</a></li><li><a href="/paintball-coorg/">Paintball in Coorg</a></li><li><a href="/zip-line-coorg/">Zip line and ropes</a></li><li><a href="/archery-coorg/">Archery and air rifle</a></li><li><a href="/team-outing-coorg/">Team and college outings</a></li></ul></div>
+      <div><h2>Games</h2><ul><li><a href="/quad-biking-coorg/">Quad biking in Coorg</a></li><li><a href="/mud-kart-coorg/">Mud kart in Coorg</a></li><li><a href="/paintball-coorg/">Paintball in Coorg</a></li><li><a href="/archery-coorg/">Archery and air rifle</a></li><li><a href="/team-outing-coorg/">Team and college outings</a></li></ul></div>
       <div><h2>Your visit</h2><ul><li><a href="/#plan">Plan your day</a></li><li><a href="/#season">When to come</a></li><li><a href="/#ready">Before you come</a></li><li><a href="/things-to-do-near-kushalnagar/">Things to do near Kushalnagar</a></li><li><a href="/kn/" lang="kn" hreflang="kn">ಕನ್ನಡ</a></li></ul></div>
       <div><h2>Find us</h2><address>${PARK.street}<br>${PARK.town}, Coorg<br>${PARK.region} ${PARK.pin}</address><p><a href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></p></div>
       <div><h2>Book</h2><p><a href="${t.tel}" data-track="call">${esc(cfg.phone)}</a><br><a href="${t.wa(book)}" target="_blank" rel="noopener" data-track="whatsapp">WhatsApp the park</a></p><p>Open every day, 9 AM to 8 PM</p>${cfg.instagram ? `<p><a href="${esc(cfg.instagram)}" rel="noopener" target="_blank">Instagram</a></p>` : ''}</div>

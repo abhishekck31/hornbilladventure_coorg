@@ -16,16 +16,16 @@ export const PARK = {
 export const GAMES = [
   { id: 'quad', name: 'Quad biking', kn: 'ಕ್ವಾಡ್ ಬೈಕ್', page: '/quad-biking-coorg/', img: 'a-quad', alt: 'Riders on quad bikes on a red mud track between coffee plants',
     line: 'A 1.3 km ride with a guide alongside, who controls the speed and the route.' },
+  { id: 'kart', name: 'Mud kart', kn: 'ಮಡ್ ಕಾರ್ಟ್', page: '/mud-kart-coorg/', img: 'a-kart', alt: 'Two people in a red mud kart on a loop of wet red earth lined with tyres',
+    line: 'Three laps of the mud track. The price is for two people.' },
   { id: 'paintball', name: 'Paintball', kn: 'ಪೇಂಟ್‌ಬಾಲ್', page: '/paintball-coorg/', img: 'a-paintball', alt: 'Two paintball players in camouflage and masks behind stacks of tyres',
     line: 'Two sides, a netted field and tyre stacks for cover. Camo suits, vests and masks.' },
-  { id: 'zip', name: 'Zip line', kn: 'ಜಿಪ್ ಲೈನ್', page: '/zip-line-coorg/', img: 'a-zip', alt: 'A rider in a harness gliding along a zip line above the coffee',
-    line: 'Clip in, step off and glide between the trees.' },
-  { id: 'rope', name: 'Rope activities', kn: 'ರೋಪ್ ಆಟಗಳು', page: '/zip-line-coorg/#ropes', img: 'a-rope', alt: 'A person in a helmet balancing across a rope bridge',
-    line: 'Slow, steady steps and a good sense of balance.' },
+  { id: 'target', name: 'Paintball target', kn: 'ಪೇಂಟ್‌ಬಾಲ್ ಟಾರ್ಗೆಟ್', page: '/paintball-coorg/#target', img: 'a-target', alt: 'A person with a paintball marker facing three round targets covered in splashes of paint',
+    line: 'Twenty paintballs and a target to cover in colour. No teams needed.' },
   { id: 'archery', name: 'Archery', kn: 'ಬಿಲ್ಲುಗಾರಿಕೆ', page: '/archery-coorg/', img: 'a-archery', alt: 'An archer drawing a bow at a row of round targets',
-    line: 'Bow, arrows and a lane of your own, with the target at the far end.' },
+    line: 'Eight arrows and a lane of your own, with the target at the far end.' },
   { id: 'rifle', name: 'Air rifle shooting', kn: 'ಏರ್ ರೈಫಲ್', page: '/archery-coorg/#air-rifle', img: 'a-rifle', alt: 'A person aiming an air rifle at small round targets',
-    line: 'Small targets and steady hands. A good one to finish on.' },
+    line: 'Ten shots, small targets and steady hands. A good one to finish on.' },
 ];
 
 // straight-line distance in km, worked out from map coordinates; x and y are km east and north of the park

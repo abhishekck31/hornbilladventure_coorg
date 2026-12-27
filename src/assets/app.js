@@ -48,7 +48,7 @@
   if (state.date && state.date < iso(today)) state.date = "";
   function chips(box, list, pick) { box.textContent = ""; list.forEach(function (o) { var b = el("button", "", o.label); b.type = "button"; b.addEventListener("click", function () { pick(o); draw(); }); o.el = b; box.append(b); }); }
   var one = function (x) { return { label: x, v: x }; };
-  var L = { games: P.games.map(function (a) { return { label: a.name + (a.price ? ", " + rupees(a.price) : ""), v: a.id }; }), as: ["Family", "Friends", "Couple", "Office or college"].map(one), days: days, times: ["Morning, from 9", "Afternoon", "Evening, till 8"].map(one) };
+  var L = { games: P.games.map(function (a) { return { label: a.name + (a.price ? ", " + rupees(a.price) + (a["for"] > 1 ? " for " + a["for"] : "") : ""), v: a.id }; }), as: ["Family", "Friends", "Couple", "Office or college"].map(one), days: days, times: ["Morning, from 9", "Afternoon", "Evening, till 8"].map(one) };
   function toggle(id) { var i = state.games.indexOf(id); if (i < 0) state.games.push(id); else state.games.splice(i, 1); return i < 0; }
   chips($("#games"), L.games, function (o) { toggle(o.v); });
   chips($("#as"), L.as, function (o) { state.as = state.as === o.v ? "" : o.v; });
@@ -73,12 +73,14 @@
     $$("[data-tally]").forEach(function (t) { t.textContent = p.length ? "In your plan: " + list(p.map(low)) + "." : "Nothing picked yet. You can choose your games below."; });
     message(); save();
   }
+  // some prices cover more than one person: a mud kart is for two, so five people need three of them
+  function sets(a) { return Math.ceil(state.people / (a["for"] || 1)); }
   function message() {
-    var p = picked(), known = p.filter(function (a) { return a.price; }), ask = p.filter(function (a) { return !a.price; }), sum = known.reduce(function (s, a) { return s + a.price; }, 0) * state.people;
+    var p = picked(), known = p.filter(function (a) { return a.price; }), ask = p.filter(function (a) { return !a.price; }), sum = known.reduce(function (s, a) { return s + a.price * sets(a); }, 0);
     $("#estlabel").textContent = known.length ? "About" : ""; $("#est").textContent = known.length ? rupees(sum) : p.length ? "Ask us" : "Pick a game";
     var a1 = list(ask.map(function (a, i) { return i || known.length ? low(a) : a.name; })); a1 = a1.charAt(0).toUpperCase() + a1.slice(1);
-    $("#estnote").textContent = !p.length ? "Your message writes itself as you choose." : (known.length ? "That is " + list(known.map(low)) + (known.length > 1 ? " once each" : " once") + (state.people === 1 ? ", for one person. " : ", for all " + state.people + " of you. ") : "") + (ask.length ? a1 + (ask.length > 1 ? " prices come" : " price comes") + " in the reply." : "");
-    var t = ["Hi Hornbill Adventures!" + (state.who.trim() ? " This is " + state.who.trim() + "." : ""), "We\u2019d like to come" + (state.date ? " on " + nice(state.date) : "") + (state.time ? ", in the " + state.time.split(",")[0].toLowerCase() : "") + ".", "People: " + state.people + (state.as ? " (" + state.as.toLowerCase() + ")" : ""), "Games: " + (p.length ? list(p.map(function (a) { return a.name; })) : "please suggest")];
+    $("#estnote").textContent = !p.length ? "Your message writes itself as you choose." : (known.length ? "That is " + list(known.map(low)) + (known.length > 1 ? " once each" : " once") + (state.people === 1 ? ", for one person. " : ", for all " + state.people + " of you. ") : "") + known.filter(function (a) { return a["for"] > 1; }).map(function (a) { var n = sets(a); return a.name + " is priced for " + a["for"] + " people, so that part is " + n + " x " + rupees(a.price) + ". " + (state.people % a["for"] ? "Ask the park about the odd one out. " : ""); }).join("") + (ask.length ? a1 + (ask.length > 1 ? " prices come" : " price comes") + " in the reply." : "");
+    var t = ["Hi Hornbill Adventures!" + (state.who.trim() ? " This is " + state.who.trim() + "." : ""), "We\u2019d like to come" + (state.date ? " on " + nice(state.date) : "") + (state.time ? ", in the " + state.time.split(",")[0].toLowerCase() : "") + ".", "People: " + state.people + (state.as ? " (" + state.as.toLowerCase() + ")" : ""), "Games: " + (p.length ? list(p.map(function (a) { return a.name + (a.price && a["for"] > 1 ? " (" + sets(a) + " x " + rupees(a.price) + ", for " + a["for"] + " people each)" : ""); })) : "please suggest")];
     if (known.length) t.push("Website estimate: " + rupees(sum) + (ask.length ? " plus " + list(ask.map(low)) : "")); t.push("Is this time free?");
     var m = t.join("\n"); $("#msg").textContent = m; $("#wa").href = "https://wa.me/" + P.wa + "?text=" + encodeURIComponent(m); dock();
   }
