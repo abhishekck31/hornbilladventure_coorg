@@ -38,8 +38,10 @@
   /* ---- frames: fetched in order of need, decoded off the main thread ---- */
   var blobs = [], state = [], bitmaps = [], going = 0, gen = 0;
   function want4(i) {
-    var d = Math.abs(i - Math.round(cur < 0 ? want : cur)), ahead = (i - want) * (vel < 0 ? -1 : 1) >= 0 ? 1 : 1.7, s = i % 8 === 0 ? 0 : i % 4 === 0 ? 14 : i % 2 === 0 ? 30 : slow ? 1e4 : 52;
-    return d * ahead * (d < 12 ? 0.6 : 1.5) + s * (d < 6 ? 0.3 : 1);
+    // close frames first, but a thin row across the whole film early, so that a jump never lands on nothing
+    var d = Math.abs(i - Math.round(cur < 0 ? want : cur)), ahead = (i - want) * (vel < 0 ? -1 : 1) >= 0 ? 1 : 1.7;
+    if (i % 8 === 0) return d * 0.3; if (i % 4 === 0) return 8 + d * 0.7 * ahead; if (d < 12) return 3 + d * ahead * (i % 2 ? 1.4 : 1);
+    return (i % 2 === 0 ? 24 : slow ? 1e5 : 46) + d * 1.2 * ahead;
   }
   function pump() {
     if (still) return;
