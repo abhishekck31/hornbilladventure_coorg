@@ -59,7 +59,7 @@ section{position:relative}
 .scene[id]{scroll-margin-top:-40vh;scroll-margin-top:-40svh}
 .scene.hero{min-height:calc(100vh - var(--toph));min-height:calc(100svh - var(--toph));margin-bottom:70vh;padding-top:clamp(20px,6vh,64px);padding-bottom:0;scroll-margin-top:var(--toph)}
 /* mist behind the words, thinning out towards the park */
-.hero::before,.last::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-14vh;pointer-events:none;background:linear-gradient(90deg,#f0f1eb,#f0f1eb 34%,rgba(240,241,235,.9) 39%,rgba(240,241,235,.5) 45%,rgba(240,241,235,.14) 52%,rgba(240,241,235,0) 58%);-webkit-mask:linear-gradient(#000 calc(100% - 14vh),transparent);mask:linear-gradient(#000 calc(100% - 14vh),transparent)}
+.hero::before,.last::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-14vh;pointer-events:none;background:linear-gradient(90deg,#f0f1eb,#f0f1eb 34%,rgba(240,241,235,.9) 39%,rgba(240,241,235,.55) 43.5%,rgba(240,241,235,.16) 48.5%,rgba(240,241,235,0) 54%);-webkit-mask:linear-gradient(#000 calc(100% - 14vh),transparent);mask:linear-gradient(#000 calc(100% - 14vh),transparent)}
 .scene>.intro{position:relative}
 .inner .scene.hero{margin-bottom:16vh}
 .intro{max-width:min(48vw,690px)}
