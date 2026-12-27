@@ -33,6 +33,18 @@ Update `rating` by hand from the Google Maps listing now and then, with the day 
 3. Add the site in Google Search Console, put its code in `googleSiteVerification`, build again and submit `sitemap.xml`.
 4. Optional: put a Cloudflare Web Analytics token in `cloudflareAnalyticsToken`. It counts visits without cookies.
 
+## The temporary copy on GitHub Pages
+
+`.github/workflows/pages.yml` builds the site and publishes it to GitHub Pages on every push to `main`. It needs **Settings > Pages > Source: GitHub Actions**. That copy tells search engines to skip it, so the final address can rank without a double.
+
+To move to Vercel or Cloudflare later:
+
+1. Put the final address in `site.config.json` as `"url"`.
+2. **Vercel:** import this repository, framework preset **Other**, build command `node build.mjs`, output directory `dist`. Vercel doesn't read `dist/_headers`, so copy the caching rules into a `vercel.json`.
+   **Cloudflare:** follow step 2 of "Go live" above.
+3. Open the new address and check a few pages, a booking button and a missing page.
+4. Turn the old copy off: **Settings > Pages**, then **Unpublish site** in the menu beside the address. Delete `.github/workflows/pages.yml` too, or the next push publishes it again.
+
 ## How it is made
 
 | Part | File |
