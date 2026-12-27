@@ -72,6 +72,7 @@ export function pages(cfg) {
     <li>${pic(g.img, g.alt)}
       <div><h3><a href="${g.page}">${g.name}</a></h3><p>${g.line}</p></div>${priceTag(g.id)}<button type="button" class="btn line" data-add="${g.id}" data-label="Add">Add</button></li>`).join('')}
   </ul>
+  <p class="fine">Coming with an office, a college or a big family? <a href="/team-outing-coorg/">Plan a group outing</a></p>
 </section>
 
 <section class="panel plan" id="plan" data-u="6.7,7.2">
@@ -209,7 +210,7 @@ ${others(['paintball', 'zip', 'archery'])}`,
   ${facts([['Price', t.cost('paintball')], ['Field', 'Grass, netted all round'], ['Gear', 'Camo suit, vest and mask'], ['Good for', 'Friends, families, office and college groups'], ['Open', 'Every day, 9 AM to 8 PM']])}
   <h3>Three rules worth keeping</h3><ul class="ticks"><li>Masks stay on until everyone has stopped firing.</li><li>No shots at someone who has put a hand up.</li><li>Listen for the instructor. When they stop the game, it stops.</li></ul>
 </div></div></section>
-<section class="panel team" id="groups"><div class="cols"><div><h2>Bringing a team?</h2><p>An office outing or a college batch fills a paintball field nicely, and the zip line, ropes and archery keep the rest busy between rounds.</p><p>Send your number, your date and roughly when you will arrive. That helps the park get the field and the suits ready.</p></div><div class="btns">${waBtn('Send your group size', 'Hi Hornbill Adventures! We are a group of 20 and would like to play paintball. Date: ')}${callBtn('Talk it over')}</div></div></section>
+<section class="panel team" id="groups"><div class="cols"><div><h2>Bringing a team?</h2><p>An office outing or a college batch fills a paintball field nicely, and the zip line, ropes and archery keep the rest busy between rounds.</p><p>Send your number, your date and roughly when you will arrive. That helps the park get the field and the suits ready. <a href="/team-outing-coorg/">How to run a group day</a></p></div><div class="btns">${waBtn('Send your group size', 'Hi Hornbill Adventures! We are a group of 20 and would like to play paintball. Date: ')}${callBtn('Talk it over')}</div></div></section>
 <section class="panel ready"><h2>Paintball questions</h2>${faqList(pbFaq)}</section>
 ${others(['quad', 'rope', 'rifle'])}`,
   });
@@ -252,6 +253,28 @@ ${others(['quad', 'paintball', 'archery'])}`,
 <section class="panel split" id="air-rifle" data-u=".55,.8"><div class="cols"><div>${pic('a-rifle', G.rifle.alt)}</div><div><h2>Air rifle, small targets</h2><p>Shooting well is about stillness, not strength. Line up the sights, let half a breath go, and squeeze instead of pulling.</p><ul class="ticks"><li>Keep the barrel pointed down the lane at all times.</li><li>Finger off the trigger until you are on target.</li><li>Take five slow shots before you try five fast ones.</li></ul></div></div></section>
 <section class="panel ready"><h2>Range questions</h2>${faqList(arFaq)}</section>
 ${others(['zip', 'paintball', 'quad'])}`,
+  });
+
+  const grFaq = [['How big can our group be?', 'Send your number on WhatsApp and ask. The park will tell you how many can play each game at once and how long your group will need.'], ['Can we ask for a group price?', 'Yes, ask when you message. Say how many you are and which games you want, so they can give you one total.'], ['What if some people do not want to play?', 'They can watch, take photos and try the quieter games. Archery and air rifle shooting suit people who would rather not get muddy.'], ['What happens if it rains?', FAQ.rain[1]], ['How early should we book?', 'As early as you can for a weekend or a holiday. Send the date first, even if your final number is not ready.']];
+  const team = inner({
+    path: '/team-outing-coorg/', crumb: 'Team and college outings', film: { from: 40, to: 76, poster: '052' },
+    title: 'Team Outing in Coorg: Games for Groups | Hornbill Adventures',
+    description: 'Plan an office outing or college trip near Kushalnagar, Coorg: paintball, quad bikes, zip line, ropes, archery and air rifle. Send your group size on WhatsApp.',
+    h1: 'Team and college outings in Coorg', lead: 'Six games in one place, with something for the loud ones and the quiet ones.',
+    wa: 'Hi Hornbill Adventures! We are planning a group outing.\nPeople: \nDate: \nArriving at about: \nGames we like: \nWhat would it cost for all of us?', endline: 'Send the number. Sort the teams later', cta: 'Plan it on WhatsApp',
+    faq: grFaq,
+    sections: `
+<section class="panel split" data-u=".15,.5"><div class="cols"><div>
+  <h2>One way to run it</h2>
+  <ol class="how"><li><b>Split into three crews.</b> Mix departments, batches or cousins. People who already sit together do not need another day of it.</li><li><b>Start three games at once.</b> One crew on the quads, one on the paintball field, one at archery and air rifle.</li><li><b>Swap after each round.</b> The zip line and the ropes fill any gap while a crew waits.</li><li><b>End with a final.</b> Best shot from each crew, one arrow each, everyone watching.</li></ol>
+</div><div>
+  ${facts([['Loud', `<a href="/paintball-coorg/">Paintball</a>, ${t.cost('paintball')}`], ['Fast', `<a href="/quad-biking-coorg/">Quad biking</a>, ${t.cost('quad')}`], ['High', '<a href="/zip-line-coorg/">Zip line and ropes</a>'], ['Calm', '<a href="/archery-coorg/">Archery and air rifle</a>'], ['Open', 'Every day, 9 AM to 8 PM']])}
+  <h3>Put this in your message</h3><ul class="ticks"><li>How many people, and roughly how many want each game.</li><li>The date, and when your bus or cars will arrive.</li><li>Anyone who needs step-free access. The entrance and parking are wheelchair accessible.</li><li>Whether you need a bill for the office.</li></ul>
+</div></div></section>
+<section class="panel" data-u=".6,.85"><div class="head"><h2>Make a day of it</h2><p>Kushalnagar is about 90 km from Mysuru and 235 km from Bengaluru.</p></div>
+  <ol class="day"><li><time>Day trip</time><div><h3>From Mysuru</h3><p>Leave after breakfast and play from late morning. Eat in Kushalnagar, then stop at the Golden Temple in Bylakuppe on the way back.</p></div></li><li><time>One night</time><div><h3>From Bengaluru</h3><p>Reach Coorg by lunch, play through the afternoon and stay near Kushalnagar. Keep the <a href="/things-to-do-near-kushalnagar/">elephants at Dubare</a> for the next morning.</p></div></li></ol></section>
+<section class="panel ready"><h2>Questions from organisers</h2>${faqList(grFaq)}</section>
+${others(['paintball', 'quad', 'zip'])}`,
   });
 
   const nearFaq = [['How far is the park from Kushalnagar?', 'About 8 km from the bus station in a straight line. The road is a little longer.'], ['Is one day enough?', 'One day covers the elephants, the Golden Temple and an afternoon at the park. Stay a night in Kushalnagar if you also want Madikeri and the hills.'], ['When is the best season?', 'October to February is the coolest and driest. June to September is the greenest, with rain that can stop boats and some outdoor games.'], ['Where do buses stop?', 'KSRTC buses stop at Kushalnagar. From there, take an auto or a taxi to the park.']];
@@ -303,5 +326,5 @@ ${others(['quad', 'paintball', 'zip'])}`,
     path: '/404.html', noindex: true, film: { from: 100, to: 108, poster: '108' }, title: 'Page not found | Hornbill Adventures, Coorg', description: 'This page has flown off. Go back to the park or message us on WhatsApp.', h1: 'This page has flown off',
     body: `<section class="scene hero" data-u="0"><div class="intro"><h1>This page has flown off</h1><p class="lead">The games are all still here.</p><div class="btns"><a class="btn gold" href="/">Back to the park</a>${callBtn()}</div></div></section>`,
   };
-  return [home, quad, paint, zip, arch, near, kannada, lost];
+  return [home, quad, paint, zip, arch, team, near, kannada, lost];
 }

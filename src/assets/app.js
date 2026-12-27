@@ -15,6 +15,7 @@
 
   /* ---------- weather over the film ---------- */
   var rb = $("#rainbtn"), sky = "";
+  if (!window.FILM || !window.FILM.live) { if (rb) rb.remove(); rb = null; $$("[data-weather]").forEach(function (b) { b.remove(); }); }
   function weather(k, quiet) {
     sky = sky === k ? "" : k; if (window.FILM) window.FILM.weather(sky);
     if (rb) { rb.setAttribute("aria-pressed", String(sky === "rain")); rb.textContent = sky === "rain" ? "Stop the rain" : "Make it rain"; }
