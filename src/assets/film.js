@@ -136,7 +136,7 @@
       "in float a;in float g;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float k=mix(smoothstep(1.,.2,d),smoothstep(1.,.0,d)*.35+smoothstep(.32,.05,d),g);vec3 c=mix(vec3(1.,.96,.86),vec3(1.,.86,.36),g);o=vec4(c,0.)*k*a;}");
     gl.bindVertexArray(gl.createVertexArray()); gl.disable(gl.DEPTH_TEST);
     function tex(l) { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, l || gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; }
-    var up = {}, free = [], made = 0, dim = null, flowTex = tex(), flowKey = "", zero = tex(), birdTex = null, birdReady = false, fw = 0, hdTex = null, hdAt = -1, hdW = 0;
+    var up = {}, free = [], made = 0, dim = null, flowTex = tex(), flowKey = "", zero = tex(), birdTex = null, birdReady = false, fw = 0, hdTex = null, hdAt = -1, hdW = 0, hdH = 0;
     gl.bindTexture(gl.TEXTURE_2D, zero); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     // pictures live on the card: room is made ahead of time, and copying one in is then almost free
     function room(w, h) { var x = { t: tex(), w: w, h: h }; gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); made++; return x; }
@@ -156,10 +156,11 @@
     if (!still) im.src = ROOT + "ride/bird-" + (Math.min(window.innerWidth, window.innerHeight) < 700 ? "p" : "l") + ".webp";
     return {
       spare: function (n) { if (dim && made < n) free.push(room(dim[0], dim[1])); },
-      sharp: function (i, b) { if (!hdTex) hdTex = tex(); gl.bindTexture(gl.TEXTURE_2D, hdTex); if (hdW !== b.width) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); hdW = b.width; } else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); hdAt = i; },
+      ready: function () { var w = set === "l" ? 1920 : 864, h = set === "l" ? 1080 : 1536; if (hdW !== w) { if (hdTex) gl.deleteTexture(hdTex); hdTex = tex(); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); hdW = w; hdH = h; hdAt = -1; } },
+      sharp: function (i, b) { this.ready(); if (b.width !== hdW || b.height !== hdH) return; gl.bindTexture(gl.TEXTURE_2D, hdTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); hdAt = i; },
       put: put, has: function (i) { return !!up[i]; },
       drop: function (i) { if (up[i]) { free.push(up[i]); delete up[i]; } },
-      reset: function () { Object.keys(up).forEach(function (i) { free.push(up[i]); }); free.forEach(function (x) { gl.deleteTexture(x.t); }); free = []; made = 0; up = {}; flowKey = ""; fw = 0; hdAt = -1; hdW = 0; },
+      reset: function () { Object.keys(up).forEach(function (i) { free.push(up[i]); }); free.forEach(function (x) { gl.deleteTexture(x.t); }); free = []; made = 0; up = {}; flowKey = ""; fw = 0; hdAt = -1; },
       draw: function (a, b, t, u, s) {
         var A = frame(a), B = b === a ? A : frame(b); if (!A || !B) return false; var on = b !== a && motion(a, b);
         gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); gl.useProgram(film.p); var U = film.u, sa = W / H, ia = A.w / A.h, cx = 1, cy = 1; if (sa > ia) cy = ia / sa; else cx = sa / ia;
@@ -211,7 +212,7 @@
     var gap = target - cur, step = gap * (1 - Math.exp(-dt * (Math.abs(gap) > 30 ? 5 : 7.5))), max = 110 * dt; step = clamp(step, -max, max); if (Math.abs(gap) < 0.004) step = gap; cur += step; vel = mix(vel, step / Math.max(dt, 0.001), 0.18);
     ["mist", "rain", "sun"].forEach(function (k) { weather[k] += (goalW[k] - weather[k]) * (1 - Math.exp(-dt * 2.2)); if (Math.abs(goalW[k] - weather[k]) < 0.002) weather[k] = goalW[k]; });
     px += (gx - px) * Math.min(1, dt * 3); py += (gy - py) * Math.min(1, dt * 3);
-    if (painter) { if (fresh.length) { var nx = fresh.shift(); if (state[nx] === 4) painter.put(nx); } else painter.spare(KEEP + 4); }
+    if (painter) { if (fresh.length) { var nx = fresh.shift(); if (state[nx] === 4) painter.put(nx); } else { painter.spare(KEEP + 4); if (painter.ready) painter.ready(); } }
     if (cur === target && Math.abs(want - cur) < STEP) rest(cur, ts); hdMix = Math.min(1, hdMix + dt * 5);
     near(); if ((fps = (fps + 1) % 10) === 0) pump();
     var a = -1, b = -1, i; for (i = Math.floor(cur + 1e-4); i >= FROM && i > cur - 24; i--) if (state[i] === 4) { a = i; break; } for (i = Math.ceil(cur - 1e-4); i <= TO && i < cur + 24; i++) if (state[i] === 4) { b = i; break; }

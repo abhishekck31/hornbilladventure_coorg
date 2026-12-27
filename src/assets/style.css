@@ -201,7 +201,7 @@ details p{padding:0 40px 20px 0;max-width:42em}
 
 /* ---- the end of the road ---- */
 .scene.last{min-height:112vh;min-height:112svh;padding-bottom:0;align-items:center;margin-top:12vh}
-.last::before{bottom:0;background:linear-gradient(90deg,rgba(246,236,222,.92),rgba(246,236,222,.82) 22%,rgba(246,236,222,0) 54%);-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
+.last::before{bottom:0;background:linear-gradient(90deg,#f0f1eb,#f0f1eb 40%,rgba(240,241,235,.86) 43%,rgba(240,241,235,.4) 47%,rgba(240,241,235,0) 54%);-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
 .last h2{font-size:clamp(44px,6vw,92px);max-width:8em;color:var(--black);line-height:.92}
 footer{position:relative;background:var(--green);color:var(--white);padding:56px 0 48px}
 footer::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--band)}
