@@ -1,4 +1,5 @@
-import { PARK, GAMES, PLACES, FAQ } from './data.mjs';
+import { PARK, GAMES, PLACES, FAQ, road } from './data.mjs';
+import { guides as makeGuides } from './guides.mjs';
 import { esc, rupees, tools, faqList } from './layout.mjs';
 
 export function pages(cfg) {
@@ -148,13 +149,13 @@ export function pages(cfg) {
       <h2>As the hornbill flies</h2>
       <p>Many of Coorg&rsquo;s favourite stops near Kushalnagar are within 10 km of the park in a straight line. Pick one and the hornbill shows you the way.</p>
       <ul class="places" id="places">${PLACES.map((p) => `<li><button type="button"><span>${p.name}</span><b>about ${p.km} km</b></button></li>`).join('')}</ul>
-      <p class="fine">Straight-line distances. The road is longer. <a href="/things-to-do-near-kushalnagar/">Plan a full day around the park</a></p>
+      <p class="fine">Straight-line distances. The road is longer. <a href="/things-to-do-near-kushalnagar/">Plan a full day around the park</a>, see <a href="/dubare-elephant-camp-timings/">Dubare&rsquo;s timings and new rules</a> or read <a href="/coorg-guides/">all our guides</a></p>
     </div>
     <div class="compass"><svg id="map" viewBox="0 0 600 600" role="img" aria-label="Places around the park, drawn at their true direction and distance"></svg><img id="bird" src="/img/bird.webp" alt="" width="346" height="196" loading="lazy"></div>
   </div>
   <div class="way">
     <div><h3>Find us</h3><address>Hornbill Adventures<br>${PARK.street}<br>${PARK.town}, ${PARK.region} ${PARK.pin}</address><p>Google plus code ${PARK.pluscode}</p><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></div>
-    <div><h3>Coming from</h3><ul><li><b>Mysuru</b> about 90 km to Kushalnagar</li><li><b>Bengaluru</b> about 235 km to Kushalnagar</li><li><b>Madikeri</b> about 30 km to Kushalnagar</li></ul><p>KSRTC buses stop at Kushalnagar. The nearest big railway station is Mysuru.</p></div>
+    <div><h3>Coming from</h3><ul><li><b>Mysuru</b> about 90 km to Kushalnagar</li><li><b>Bengaluru</b> about 225 km to Kushalnagar</li><li><b>Madikeri</b> about 30 km to Kushalnagar</li></ul><p>KSRTC buses stop at Kushalnagar. The nearest big railway station is Mysuru.</p></div>
     <div><h3>Open</h3><p class="hours">9 AM to 8 PM<br>All seven days</p><p id="now"></p></div>
   </div>
 </section>
@@ -180,10 +181,10 @@ ${p.sections}
   });
 
   const quad = inner({
-    path: '/quad-biking-coorg/', crumb: 'Quad biking', game: 'quad', film: { from: 20, to: 44 },
-    title: `Quad Biking in Coorg, ${rs('quad')} for 1.3 km | Hornbill Adventures`,
-    description: `Guided quad bike (ATV) rides on a red mud track near Kushalnagar, Coorg. ${rs('quad')} per person for a 1.3 km ride, with a guide on every ride. Open daily 9 AM to 8 PM. Book on WhatsApp.`,
-    h1: 'Quad biking in Coorg', lead: 'A 1.3 km ride on red mud between the coffee plants, with a guide alongside from start to finish.',
+    path: '/quad-biking-coorg/', short: 'The 1.3 km ride with a guide, and what it costs.', crumb: 'Quad biking', game: 'quad', film: { from: 20, to: 44 },
+    title: `Quad Biking in Coorg: ATV Ride, ${rs('quad')} | Hornbill Adventures`,
+    description: `Guided quad bike and ATV rides on a red mud track near Kushalnagar, Coorg. ${rs('quad')} per person for a 1.3 km ride, with a guide on every ride. Open daily 9 AM to 8 PM. Book on WhatsApp.`,
+    h1: 'Quad biking in Coorg', lead: 'An ATV ride of 1.3 km on red mud between the coffee plants, with a guide alongside from start to finish.',
     wa: 'Hi Hornbill Adventures! We would like to book quad biking. Which times are free?', endline: 'The quads are ready when you are',
     faq: [FAQ.guide, FAQ.length, ['Do I need to know how to ride?', 'You do not have to be an expert. A guide goes with every ride and controls the speed and the route. Tell them if it is your first time.'], ['Is quad biking the same as an ATV ride?', 'Yes. Quad bike and ATV are two names for the same four-wheeled bike.'], ['Can we ride in the monsoon?', 'Often, yes. Rain makes the track softer and muddier, and the park may pause rides in heavy rain. Message on the day before you set out.'], FAQ.age],
     sections: `
@@ -200,7 +201,7 @@ ${others(['kart', 'paintball', 'archery'])}`,
 
   const pbFaq = [['How many paintballs do we get?', `The price of ${rs('paintball')} per person covers 60 paintballs.`], ['How many people do we need?', 'You need two sides, so bring at least one friend. Bigger groups split into two teams. Tell the park your number on WhatsApp and ask what works best.'], ['Can we shoot without playing a match?', `Yes. Paintball target is ${rs('target')} per person for 20 paintballs, and you shoot at a target instead of at each other.`], ['Does paintball hurt?', 'You can feel a hit, a bit like a hard flick. The camo suit, vest and mask take most of it. Keep your mask on for the whole game.'], ['Will the paint wash out?', 'Paintball paint is made to wash off with water, but wear clothes you do not mind marking.'], FAQ.group, FAQ.rain];
   const paint = inner({
-    path: '/paintball-coorg/', crumb: 'Paintball', game: 'paintball', film: { from: 40, to: 64 },
+    path: '/paintball-coorg/', short: 'How a match goes, and how many balls you get.', crumb: 'Paintball', game: 'paintball', film: { from: 40, to: 64 },
     title: `Paintball in Coorg, ${rs('paintball')} for 60 Balls | Hornbill Adventures`,
     description: `Paintball near Kushalnagar, Coorg: ${rs('paintball')} per person for 60 paintballs on a netted field, or paintball target shooting at ${rs('target')} for 20. For friends, families and teams. Open daily.`,
     h1: 'Paintball in Coorg', lead: 'Two sides, sixty paintballs each and a netted field with tyre stacks to hide behind.',
@@ -220,10 +221,10 @@ ${others(['kart', 'paintball', 'archery'])}`,
 ${others(['quad', 'kart', 'rifle'])}`,
   });
 
-  const kartFaq = [['What does a mud kart ride cost?', `${rs('kart')} for two people, for 3 laps.`], ['I am coming alone. Can I still ride?', 'The price is for two people. Message the park and ask how they handle one person or an odd number.'], ['What is the difference between a mud kart and a quad bike?', `You sit down inside a kart and steer with a wheel, on a lap track. A quad is a four-wheeled bike with handlebars, and you ride it for 1.3 km with a guide. The quad is ${rs('quad')} per person.`], ['Will we get muddy?', 'Expect to. Wear clothes you do not mind washing twice, and bring a dry set for the drive back.'], FAQ.age, FAQ.rain];
+  const kartFaq = [['Is this the same as go karting?', 'It is go karting on mud. You sit low, steer with a wheel and drive laps, but the track is earth instead of tarmac, so you slide more and race less.'], ['What does a mud kart ride cost?', `${rs('kart')} for two people, for 3 laps.`], ['I am coming alone. Can I still ride?', 'The price is for two people. Message the park and ask how they handle one person or an odd number.'], ['What is the difference between a mud kart and a quad bike?', `You sit down inside a kart and steer with a wheel, on a lap track. A quad is a four-wheeled bike with handlebars, and you ride it for 1.3 km with a guide. The quad is ${rs('quad')} per person.`], ['Will we get muddy?', 'Expect to. Wear clothes you do not mind washing twice, and bring a dry set for the drive back.'], FAQ.age, FAQ.rain];
   const kart = inner({
     path: '/mud-kart-coorg/', crumb: 'Mud kart', game: 'kart', film: { from: 62, to: 86 },
-    title: `Mud Kart in Coorg, ${rs('kart')} for Two | Hornbill Adventures`,
+    title: `Mud Kart in Coorg: Off-Road Go Karting, ${rs('kart')} for Two`,
     description: `Mud karting near Kushalnagar, Coorg: ${rs('kart')} for two people, for 3 laps of the mud track. Open every day, 9 AM to 8 PM. Book on WhatsApp or call.`,
     h1: 'Mud kart in Coorg', lead: 'Three laps of mud, priced for two. One of you drives and the other one has opinions.',
     wa: 'Hi Hornbill Adventures! We would like to book the mud kart. Which times are free?', endline: 'Three laps. No clean shoes',
@@ -262,7 +263,7 @@ ${others(['target', 'kart', 'quad'])}`,
 
   const grFaq = [['How big can our group be?', 'Send your number on WhatsApp and ask. The park will tell you how many can play each game at once and how long your group will need.'], ['Can we ask for a group price?', 'Yes, ask when you message. Say how many you are and which games you want, so they can give you one total.'], ['What if some people do not want to play?', 'They can watch, take photos and try the quieter games. Archery and air rifle shooting suit people who would rather not get muddy.'], ['What happens if it rains?', FAQ.rain[1]], ['How early should we book?', 'As early as you can for a weekend or a holiday. Send the date first, even if your final number is not ready.']];
   const team = inner({
-    path: '/team-outing-coorg/', crumb: 'Team and college outings', film: { from: 42, to: 76 },
+    path: '/team-outing-coorg/', short: 'Running a day for an office or a college batch.', crumb: 'Team and college outings', film: { from: 42, to: 76 },
     title: 'Team Outing in Coorg: Games for Groups | Hornbill Adventures',
     description: 'Plan an office outing or college trip near Kushalnagar, Coorg: paintball, quad bikes, mud karts, archery and air rifle, with a price for each. Send your group size on WhatsApp.',
     h1: 'Team and college outings in Coorg', lead: 'Six games in one place, with something for the loud ones and the quiet ones.',
@@ -276,36 +277,36 @@ ${others(['target', 'kart', 'quad'])}`,
   ${facts([['Loud', `<a href="/paintball-coorg/">Paintball</a>, ${t.cost('paintball')}`], ['Fast', `<a href="/quad-biking-coorg/">Quad biking</a>, ${t.cost('quad')}`], ['Muddy', `<a href="/mud-kart-coorg/">Mud kart</a>, ${t.cost('kart')}`], ['Calm', `<a href="/archery-coorg/">Archery</a>, ${t.cost('archery')}`], ['Steady', `<a href="/archery-coorg/#air-rifle">Air rifle</a>, ${t.cost('rifle')}`], ['Colourful', `<a href="/paintball-coorg/#target">Paintball target</a>, ${t.cost('target')}`], ['Open', 'Every day, 9 AM to 8 PM']])}
   <h3>Put this in your message</h3><ul class="ticks"><li>How many people, and roughly how many want each game.</li><li>The date, and when your bus or cars will arrive.</li><li>Anyone who needs step-free access. The entrance and parking are wheelchair accessible.</li><li>Whether you need a bill for the office.</li></ul>
 </div></div></section>
-<section class="panel" data-u=".6,.85"><div class="head"><h2>Make a day of it</h2><p>Kushalnagar is about 90 km from Mysuru and 235 km from Bengaluru.</p></div>
-  <ol class="day"><li><time>Day trip</time><div><h3>From Mysuru</h3><p>Leave after breakfast and play from late morning. Eat in Kushalnagar, then stop at the Golden Temple in Bylakuppe on the way back.</p></div></li><li><time>One night</time><div><h3>From Bengaluru</h3><p>Reach Coorg by lunch, play through the afternoon and stay near Kushalnagar. Keep the <a href="/things-to-do-near-kushalnagar/">elephants at Dubare</a> for the next morning.</p></div></li></ol></section>
+<section class="panel" data-u=".6,.85"><div class="head"><h2>Make a day of it</h2><p>Kushalnagar is about 90 km from Mysuru and 225 km from Bengaluru.</p></div>
+  <ol class="day"><li><time>Day trip</time><div><h3>From Mysuru</h3><p>Leave after breakfast and play from late morning. Eat in Kushalnagar, then stop at the Golden Temple in Bylakuppe on the way back.</p></div></li><li><time>One night</time><div><h3>From Bengaluru</h3><p>Reach Coorg by lunch, play through the afternoon and stay near Kushalnagar. Keep the <a href="/dubare-elephant-camp-timings/">elephants at Dubare</a> for the next morning.</p></div></li></ol></section>
 <section class="panel ready"><h2>Questions from organisers</h2>${faqList(grFaq)}</section>
 ${others(['paintball', 'quad', 'kart'])}`,
   });
 
-  const nearFaq = [['How far is the park from Kushalnagar?', 'About 8 km from the bus station in a straight line. The road is a little longer.'], ['Is one day enough?', 'One day covers the elephants, the Golden Temple and an afternoon at the park. Stay a night in Kushalnagar if you also want Madikeri and the hills.'], ['When is the best season?', 'October to February is the coolest and driest. June to September is the greenest, with rain that can stop boats and some outdoor games.'], ['Where do buses stop?', 'KSRTC buses stop at Kushalnagar. From there, take an auto or a taxi to the park.']];
+  const nearFaq = [['How far is the park from Kushalnagar?', `About ${road('kushalnagar', 'park')} km by road from the bus stand, on the way to Dubare.`], ['Is one day enough?', 'One day covers the elephants, the Golden Temple and an afternoon at the park. Stay a night in Kushalnagar if you also want Madikeri and the hills.'], ['When is the best season?', 'November to February is the coolest and driest. June to September is the greenest, with rain that can stop boats and some outdoor games.'], ['Where do buses stop?', 'KSRTC buses stop at Kushalnagar. From there, take an auto or a taxi to the park.']];
   const near = inner({
-    path: '/things-to-do-near-kushalnagar/', crumb: 'Around the park', film: { from: 104, to: 136 },
-    title: 'Things to Do near Kushalnagar: a One-Day Plan | Hornbill Adventures',
+    path: '/things-to-do-near-kushalnagar/', short: 'One good day, in the right order.', crumb: 'Around the park', film: { from: 104, to: 136 },
+    title: 'Things to Do near Kushalnagar: a One-Day Plan That Fits',
     description: 'A practical one-day plan around Kushalnagar, Coorg: Dubare Elephant Camp in the morning, the Golden Temple, Nisargadhama island and an afternoon of quad biking and paintball.',
-    h1: 'Things to do near Kushalnagar', lead: 'Elephants, a golden temple, an island in the Kaveri and an adventure park, all within about 10 km of each other.',
+    h1: 'Things to do near Kushalnagar', lead: 'Elephants, a golden temple, an island in the Kaveri and an adventure park, all within 20 km of each other by road.',
     wa: 'Hi Hornbill Adventures! We are planning a day around Kushalnagar and would like to come to the park in the afternoon. Which times are free?', endline: 'Save the afternoon for the park',
     faq: nearFaq,
     sections: `
 <section class="panel" data-u=".2,.5"><div class="head"><h2>One good day, in order</h2><p>Mornings are for elephants, afternoons are for mud.</p></div>
   <ol class="day">
-    <li><time>Morning</time><div><h3>Dubare Elephant Camp</h3><p>You cross the Kaveri by boat and watch the mahouts bathe and feed the elephants. The morning session runs from about 9 to 11 AM, so arrive early. High water in the monsoon can stop the boats, so check before you drive out.</p></div></li>
-    <li><time>Late morning</time><div><h3>Golden Temple, Bylakuppe</h3><p>Namdroling Monastery stands in one of India&rsquo;s largest Tibetan settlements. Its main hall holds tall golden Buddha statues. Entry is free and it is usually open from 9 AM to 6 PM. Speak softly and cover your shoulders.</p></div></li>
+    <li><time>Morning</time><div><h3>Dubare Elephant Camp</h3><p>You cross the Kaveri by boat and watch the elephants from behind a barrier. The morning session is 9:30 to 11:30 AM and people go in by turns, so be there by 9. Bathing and feeding them stopped in 2026. <a href="/dubare-elephant-camp-timings/">Tickets, rest day and rules</a></p></div></li>
+    <li><time>Late morning</time><div><h3>Golden Temple, Bylakuppe</h3><p>Namdroling Monastery stands in one of India&rsquo;s largest Tibetan settlements. Its main hall holds tall golden Buddha statues. Entry is free and it is usually open from 9 AM to 6 PM. Speak softly and cover your shoulders. <a href="/golden-temple-coorg/">More on the visit</a></p></div></li>
     <li><time>Lunch</time><div><h3>Kushalnagar town</h3><p>Eat here before you turn back towards the river. Order something light if a quad ride comes next.</p></div></li>
     <li><time>From 3 PM</time><div><h3>Hornbill Adventures</h3><p>Start with a <a href="/quad-biking-coorg/">quad ride</a>, then <a href="/paintball-coorg/">paintball</a> while everyone is already muddy. Finish on the <a href="/mud-kart-coorg/">mud karts</a> or the <a href="/archery-coorg/">archery lanes</a>. The park is open until 8 PM.</p></div></li>
   </ol></section>
 <section class="panel" data-u=".6,.85"><div class="head"><h2>If you have longer</h2></div>
   <ul class="near">
-    <li><h3>Nisargadhama</h3><p>A 64-acre island in the Kaveri with bamboo groves and deer, reached by a hanging bridge. Usually open from 9 AM to 5 PM.</p></li>
-    <li><h3>Chiklihole Reservoir</h3><p>Small, quiet and a short drive from the park. Good for an evening by the water.</p></li>
-    <li><h3>Harangi Reservoir</h3><p>A dam on the Harangi, which joins the Kaveri nearby. It is at its best when water is released in the monsoon.</p></li>
+    <li><h3><a href="/nisargadhama-coorg/">Nisargadhama</a></h3><p>A 64-acre island in the Kaveri with bamboo groves and deer, reached by a hanging bridge. Usually open from 9 AM to 5 PM.</p></li>
+    <li><h3><a href="/chiklihole-reservoir/">Chiklihole Reservoir</a></h3><p>Small, quiet and ${road('park', 'chiklihole')} km from the park. Good for an evening by the water.</p></li>
+    <li><h3>Harangi</h3><p>A backwater, a tree park and a second elephant camp, quieter than Dubare. <a href="/dubare-or-harangi-elephant-camp/">Which camp to pick</a></p></li>
     <li><h3>Madikeri</h3><p>The hill town is about 30 km from Kushalnagar. Allow a second day for the fort, the viewpoints and the coffee estates.</p></li>
   </ul>
-  <p class="fine">Timings are the usual ones in December 2026. They change with the season, so check with each place before you go.</p></section>
+  <p class="fine">Timings are the usual ones in December 2026. They change with the season, so check with each place before you go. <a href="/kushalnagar-tourist-places/">All the places, with road distances</a></p></section>
 <section class="panel ready"><h2>Good to know</h2>${faqList(nearFaq)}</section>
 ${others(['quad', 'paintball', 'kart'])}`,
   });
@@ -313,7 +314,7 @@ ${others(['quad', 'paintball', 'kart'])}`,
   const knFaq = [['ಕ್ವಾಡ್ ಬೈಕ್ ರೈಡ್‌ಗೆ ಗೈಡ್ ಬರ್ತಾರಾ?', 'ಹೌದು. ಪ್ರತಿ ರೈಡ್‌ಗೂ ಗೈಡ್ ಜೊತೆಗಿರ್ತಾರೆ. ವೇಗ ಮತ್ತು ದಾರಿ ಎರಡನ್ನೂ ಅವರೇ ನೋಡಿಕೊಳ್ತಾರೆ.'], ['ಮಳೆ ಬಂದ್ರೆ ಏನು?', 'ಸಣ್ಣ ಮಳೆ ಕೊಡಗಿನಲ್ಲಿ ಸಾಮಾನ್ಯ. ಜೋರು ಮಳೆ ಇದ್ರೆ ಕೆಲವು ಆಟಗಳು ನಿಲ್ಲಬಹುದು. ಬರೋ ಮುಂಚೆ ಒಂದು ಮೆಸೇಜ್ ಮಾಡಿ.'], ['ಎಷ್ಟು ಹೊತ್ತಿನವರೆಗೆ ತೆರೆದಿರುತ್ತೆ?', 'ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8 ರವರೆಗೆ.']];
   const knWa = 'ನಮಸ್ಕಾರ Hornbill Adventures! ನಾವು ಬರಬೇಕು ಅಂತಿದ್ದೀವಿ. ಯಾವ ಸಮಯ ಖಾಲಿ ಇದೆ?';
   const kannada = {
-    path: '/kn/', lang: 'kn', crumb: 'ಕನ್ನಡ', film: { from: 0, to: 44 }, h1: 'ಕೊಡಗಿನ ಕಾಫಿ ತೋಟದ ನಡುವೆ ಆಟ, ಸಾಹಸ', wa: knWa,
+    path: '/kn/', short: 'ಆಟಗಳು, ಬೆಲೆ ಮತ್ತು ವಿಳಾಸ.', lang: 'kn', crumb: 'ಕನ್ನಡ', film: { from: 0, to: 44 }, h1: 'ಕೊಡಗಿನ ಕಾಫಿ ತೋಟದ ನಡುವೆ ಆಟ, ಸಾಹಸ', wa: knWa,
     title: 'ಹಾರ್ನ್‌ಬಿಲ್ ಅಡ್ವೆಂಚರ್ಸ್, ಕೊಡಗು | ಕ್ವಾಡ್ ಬೈಕ್, ಮಡ್ ಕಾರ್ಟ್, ಪೇಂಟ್‌ಬಾಲ್ | ಕುಶಾಲನಗರ',
     description: `ಕುಶಾಲನಗರದ ಹತ್ತಿರ ಕ್ವಾಡ್ ಬೈಕ್ (${rs('quad')}), ಮಡ್ ಕಾರ್ಟ್ (ಇಬ್ಬರಿಗೆ ${rs('kart')}), ಪೇಂಟ್‌ಬಾಲ್ (${rs('paintball')}), ಬಿಲ್ಲುಗಾರಿಕೆ (${rs('archery')}) ಮತ್ತು ಏರ್ ರೈಫಲ್ (${rs('rifle')}). ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8. ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ.`,
     alternates: [['en-IN', '/'], ['kn', '/kn/'], ['x-default', '/']], faq: knFaq,
@@ -322,8 +323,8 @@ ${others(['quad', 'paintball', 'kart'])}`,
   <div class="btns">${waBtn('ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ', knWa)}${callBtn('ಕರೆ ಮಾಡಿ')}</div><p class="facts"><strong>Google ನಲ್ಲಿ ${r.stars}</strong>, ${r.total} ವಿಮರ್ಶೆಗಳು. ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8.</p></div></section>
 <section class="panel prices" data-u=".3,.8"><div class="head"><h2>ಆಟಗಳು ಮತ್ತು ಬೆಲೆ</h2></div><ul class="board kn-board">${GAMES.map((g) => `
   <li>${pic(g.img, g.kn)}<div><h3>${g.kn}</h3><p>${{ quad: 'ಕೆಂಪು ಮಣ್ಣಿನ ದಾರಿಯಲ್ಲಿ 1.3 ಕಿ.ಮೀ ರೈಡ್. ಗೈಡ್ ಜೊತೆಗಿರ್ತಾರೆ.', paintball: 'ಎರಡು ತಂಡ, 60 ಪೇಂಟ್‌ಬಾಲ್. ಕ್ಯಾಮೊ ಸೂಟ್, ವೆಸ್ಟ್ ಮತ್ತು ಮಾಸ್ಕ್ ಕೊಡ್ತಾರೆ.', kart: 'ಮಣ್ಣಿನ ಟ್ರ್ಯಾಕ್‌ನಲ್ಲಿ 3 ಲ್ಯಾಪ್. ಈ ಬೆಲೆ ಇಬ್ಬರಿಗೆ.', target: '20 ಪೇಂಟ್‌ಬಾಲ್, ಒಂದು ಟಾರ್ಗೆಟ್. ತಂಡ ಬೇಕಿಲ್ಲ.', archery: '8 ಬಾಣ, ನಿಮ್ಮದೇ ಲೇನ್.', rifle: '10 ಶಾಟ್. ಸಣ್ಣ ಗುರಿ, ಸ್ಥಿರವಾದ ಕೈ.' }[g.id]}</p></div>${t.price(g.id).price ? `<p class="price"><b>${rs(g.id)}</b> <span>${t.price(g.id).for > 1 ? 'ಇಬ್ಬರಿಗೆ' : 'ಒಬ್ಬರಿಗೆ'}</span></p>` : '<p class="price"><span class="ask">ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕೇಳಿ</span></p>'}</li>`).join('')}</ul></section>
-<section class="panel ready"><h2>ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು</h2>${faqList(knFaq)}</section>
-<section class="panel reach"><div class="way"><div><h3>ವಿಳಾಸ</h3><address>Hornbill Adventures<br>TGI ರೆಸಾರ್ಟ್ ಹತ್ತಿರ, ಬಾಳಗೋಡು<br>ಕುಶಾಲನಗರ, ಕರ್ನಾಟಕ ${PARK.pin}</address><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">ಮ್ಯಾಪ್ ತೆರೆಯಿರಿ</a></div><div><h3>ದೂರ</h3><ul><li><b>ಮೈಸೂರು</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 90 ಕಿ.ಮೀ</li><li><b>ಬೆಂಗಳೂರು</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 235 ಕಿ.ಮೀ</li><li><b>ಮಡಿಕೇರಿ</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 30 ಕಿ.ಮೀ</li></ul></div><div><h3>ಸಮಯ</h3><p class="hours">ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8<br>ವಾರದ ಏಳೂ ದಿನ</p></div></div></section>
+<section class="panel ready"><h2>ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು</h2>${faqList(knFaq)}<p class="fine">ಸುತ್ತಮುತ್ತ ಏನಿದೆ? <a href="/kn/kushalnagar-pravasi-sthalagalu/">ಕುಶಾಲನಗರ ಪ್ರವಾಸಿ ಸ್ಥಳಗಳು</a>, <a href="/kn/dubare-ane-shibira/">ದುಬಾರೆ ಆನೆ ಶಿಬಿರ</a></p></section>
+<section class="panel reach"><div class="way"><div><h3>ವಿಳಾಸ</h3><address>Hornbill Adventures<br>TGI ರೆಸಾರ್ಟ್ ಹತ್ತಿರ, ಬಾಳಗೋಡು<br>ಕುಶಾಲನಗರ, ಕರ್ನಾಟಕ ${PARK.pin}</address><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">ಮ್ಯಾಪ್ ತೆರೆಯಿರಿ</a></div><div><h3>ದೂರ</h3><ul><li><b>ಮೈಸೂರು</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 90 ಕಿ.ಮೀ</li><li><b>ಬೆಂಗಳೂರು</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 225 ಕಿ.ಮೀ</li><li><b>ಮಡಿಕೇರಿ</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 30 ಕಿ.ಮೀ</li></ul></div><div><h3>ಸಮಯ</h3><p class="hours">ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8<br>ವಾರದ ಏಳೂ ದಿನ</p></div></div></section>
 <section class="scene last" data-u="1"><div class="intro"><h2 lang="kn">ಬನ್ನಿ, ಆಡೋಣ!</h2><div class="btns">${waBtn('ವಾಟ್ಸಾಪ್ ಮಾಡಿ', knWa)}<a class="btn plain" href="/" hreflang="en-IN">English</a></div></div></section>`,
   };
 
@@ -331,5 +332,6 @@ ${others(['quad', 'paintball', 'kart'])}`,
     path: '/404.html', noindex: true, film: { from: 108, to: 112 }, title: 'Page not found | Hornbill Adventures, Coorg', description: 'This page has flown off. Go back to the park or message us on WhatsApp.', h1: 'This page has flown off',
     body: `<section class="scene hero" data-u="0"><div class="intro"><h1>This page has flown off</h1><p class="lead">The games are all still here.</p><div class="btns"><a class="btn gold" href="/">Back to the park</a>${callBtn()}</div></div></section>`,
   };
-  return [home, quad, kart, paint, arch, team, near, kannada, lost];
+  const guides = makeGuides(cfg, { t, G, rs, pic, waBtn, callBtn, facts, others, pages: [home, quad, kart, paint, arch, team, near, kannada] });
+  return [home, quad, kart, paint, arch, team, near, ...guides, kannada, lost];
 }

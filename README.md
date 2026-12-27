@@ -1,6 +1,6 @@
 # Hornbill Adventures
 
-The website of Hornbill Adventures, an adventure park near Kushalnagar in Coorg. It is a fast, static site: one film-like ride through the park that follows the scroll, a planner that writes the booking message, and a page for each game. Bookings go to WhatsApp or a phone call.
+The website of Hornbill Adventures, an adventure park near Kushalnagar in Coorg. It is a fast, static site: one film-like ride through the park that follows the scroll, a planner that writes the booking message, a page for each game, and 18 guide pages for people planning a trip to Coorg. Bookings go to WhatsApp or a phone call.
 
 ## Build
 
@@ -19,11 +19,21 @@ Everything a visitor might need changed sits in two files.
 | What | Where |
 | --- | --- |
 | Phone, WhatsApp number, prices, Google rating, Instagram, map link, site address | `site.config.json` |
-| Games, common questions, places around the park, opening hours | `src/data.mjs` |
+| Games, common questions, places around the park, opening hours, road distances, monthly weather | `src/data.mjs` |
+| The guides: Dubare, Nisargadhama, Golden Temple, day plans and the rest | `src/guides.mjs` |
 
 Each game has a `price`, how many people that price is `for`, and what it `includes`. Change them there and the price board, the game pages, the planner, the Kannada page and the search data follow. The planner rounds up: a price for 2 is counted 3 times for 5 people. A price left as `null` shows "Ask the price on WhatsApp".
 
 Update `rating` by hand from the Google Maps listing now and then, with the day you read it.
+
+## The guides
+
+`src/guides.mjs` holds the pages people find through search. Each one names its sources at the foot and shows the day its facts were checked. Prices of our own games come from `site.config.json`, and distances from the `ROADS` table in `src/data.mjs`, so nothing is typed twice.
+
+- **After checking the facts again,** change `UPDATED` in `src/data.mjs`. That one date is on every guide and in `sitemap.xml`, so change it only when the facts were really checked.
+- **What changes most:** the hours, tickets and weekly rest day at Dubare and Harangi, and the entry fee at Nisargadhama. Look at them about once a month.
+- **To add a guide,** copy one in the list, give it its own path, title, description and questions, and link to it from two or three pages. The hub page and the sitemap pick it up. Write a new page only when it answers something no other page here does.
+- The park has no zip line and no rope course. The guides say so. Keep it that way unless that changes.
 
 ## Go live
 

@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { shell } from './src/layout.mjs';
 import { pages as makePages } from './src/pages.mjs';
-import { GAMES, PLACES } from './src/data.mjs';
+import { GAMES, PLACES, UPDATED } from './src/data.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url)), relative = process.argv.includes('--relative'), forPages = process.argv.includes('--pages');
 const outName = relative ? 'dist-preview' : forPages ? 'dist-pages' : 'dist', out = join(root, outName);
@@ -55,9 +55,8 @@ for (const p of pages) {
 
 if (!relative && !forPages) {
   const live = pages.filter((p) => !p.noindex);
-  const today = new Date().toISOString().slice(0, 10);
   if (base) {
-    await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${live.map((p) => `<url><loc>${base}${p.path}</loc><lastmod>${today}</lastmod>${(p.alternates || []).map(([l, h]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${base}${h}"/>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
+    await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${live.map((p) => `<url><loc>${base}${p.path}</loc><lastmod>${p.updated || UPDATED}</lastmod>${(p.alternates || []).map(([l, h]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${base}${h}"/>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
   }
   await writeFile(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n${base ? `\nSitemap: ${base}/sitemap.xml\n` : ''}`);
   await writeFile(join(out, '_headers'), `/*

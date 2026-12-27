@@ -38,6 +38,30 @@ export const PLACES = [
   { name: 'Harangi Reservoir', short: 'Harangi', x: -0.5, y: 9.3, km: 9, a: 'e' },
 ];
 
+// Road distances in km, worked out on OpenStreetMap roads on 27 December 2026. Dubare is the jetty on the near bank, where cars stop.
+const ROADS = {
+  park: { guddehosur: 5.0, dubare: 5.2, chiklihole: 5.5, nisargadhama: 5.9, kushalnagar: 9.3, harangi: 11.6, golden: 13.6, siddapura: 18.6, madikeri: 31.1, abbey: 35.2, mysuru: 97.6, bengaluru: 232 },
+  dubare: { chiklihole: 7.2, guddehosur: 10.1, nisargadhama: 11.1, kushalnagar: 14.5, siddapura: 14.7, harangi: 16.7, golden: 18.8, madikeri: 27.6, abbey: 34.1, mysuru: 102.8 },
+  kushalnagar: { nisargadhama: 3.4, guddehosur: 4.3, golden: 4.5, harangi: 9.9, chiklihole: 14.8, madikeri: 30.5, abbey: 34.6, mysuru: 88.5, bengaluru: 223 },
+  golden: { nisargadhama: 7.7, harangi: 14.2, chiklihole: 19.1, madikeri: 34.9, mysuru: 88.7 },
+  harangi: { nisargadhama: 7.5, chiklihole: 17.0, madikeri: 32.8 },
+  madikeri: { abbey: 7.9, chiklihole: 24.1, nisargadhama: 27.9, mysuru: 119.5 },
+};
+export function road(a, b) {
+  const n = ROADS[a]?.[b] ?? ROADS[b]?.[a];
+  if (!n) throw new Error(`No road distance for ${a} to ${b}`);
+  return n >= 150 ? Math.round(n / 5) * 5 : Math.round(n);
+}
+
+// Kushalnagar, monthly averages for 1991 to 2021 from climate-data.org: day high, night low, rain in mm, days with rain
+export const CLIMATE = [
+  ['January', 28, 15, 5, 1], ['February', 30, 17, 6, 2], ['March', 32, 19, 15, 2], ['April', 32, 21, 52, 8], ['May', 30, 21, 109, 14], ['June', 25, 20, 213, 19],
+  ['July', 24, 20, 243, 20], ['August', 25, 20, 177, 18], ['September', 26, 19, 118, 14], ['October', 26, 19, 157, 14], ['November', 26, 17, 62, 8], ['December', 26, 15, 19, 3],
+];
+
+// The day the older pages last changed. Guides carry their own date.
+export const UPDATED = '2026-12-27';
+
 export const FAQ = {
   guide: ['Does someone ride with us on the quads?', 'Yes. A guide goes with every ride and controls the speed and the route, to keep everyone safe.'],
   length: ['How long is the quad ride?', 'It is 1.3 km. The price is for the distance, not for a number of minutes.'],

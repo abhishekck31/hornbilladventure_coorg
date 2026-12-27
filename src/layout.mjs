@@ -1,4 +1,4 @@
-import { PARK, GAMES, FAQ } from './data.mjs';
+import { PARK, GAMES } from './data.mjs';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const rupees = (n) => '₹' + n.toLocaleString('en-IN');
@@ -49,9 +49,12 @@ export function jsonld(cfg, page, base) {
   const graph = [business(cfg, base)];
   if (page.path === '/') graph.push({ '@type': 'WebSite', name: PARK.name, ...(base ? { '@id': base + '/#site', url: base + '/' } : {}), inLanguage: 'en-IN' });
   if (page.path !== '/' && base) {
-    graph.push({ '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Hornbill Adventures', item: base + '/' },
-      { '@type': 'ListItem', position: 2, name: page.crumb || page.h1, item: base + page.path }] });
+    const trail = [['Hornbill Adventures', '/'], ...(page.parent ? [page.parent] : []), [page.crumb || page.h1, page.path]];
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + path })) });
+  }
+  if (page.guide && base) {
+    graph.push({ '@type': 'Article', headline: page.h1, description: page.description, inLanguage: page.lang || 'en-IN', datePublished: page.published, dateModified: page.updated,
+      mainEntityOfPage: base + page.path, image: [base + '/img/share.jpg'], author: { '@type': 'Organization', name: PARK.name, url: base + '/' }, publisher: { '@id': base + '/#park' } });
   }
   if (page.faq?.length) graph.push({ '@type': 'FAQPage', mainEntity: page.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
@@ -79,7 +82,7 @@ ${url ? `<link rel="canonical" href="${url}">` : ''}
 ${alt}
 <meta name="robots" content="${page.noindex ? 'noindex' : 'index,follow,max-image-preview:large'}">
 <meta name="theme-color" content="#123a2b">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Hornbill Adventures"><meta property="og:locale" content="${kn ? 'kn_IN' : 'en_IN'}">
+<meta property="og:type" content="${page.guide ? 'article' : 'website'}"><meta property="og:site_name" content="Hornbill Adventures"><meta property="og:locale" content="${kn ? 'kn_IN' : 'en_IN'}">
 <meta property="og:title" content="${esc(page.og || page.title)}"><meta property="og:description" content="${esc(page.description)}">
 ${url ? `<meta property="og:url" content="${url}">` : ''}<meta property="og:image" content="${base}/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The yard at Hornbill Adventures at dawn, with quad bikes in a row and misty Coorg hills behind">
 <meta name="twitter:card" content="summary_large_image">
@@ -95,7 +98,7 @@ ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="$
 <script type="application/ld+json">${jsonld(cfg, page, base)}</script>
 ${cfg.cloudflareAnalyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.cloudflareAnalyticsToken)}"}'></script>` : ''}
 </head>
-<body class="${page.path === '/' ? 'home' : 'inner'}" data-wa="${esc(cfg.whatsapp)}">
+<body class="${page.path === '/' ? 'home' : 'inner'}${page.guide ? ' guide' : ''}" data-wa="${esc(cfg.whatsapp)}">
 <a class="skip" href="#main">${kn ? 'ವಿಷಯಕ್ಕೆ ಹೋಗಿ' : 'Skip to the page'}</a>
 <div class="film" id="film" data-from="${page.film?.from ?? 0}" data-to="${page.film?.to ?? 168}" data-odd-l="${assets.odd?.l ?? 0}" data-odd-p="${assets.odd?.p ?? 0}" aria-hidden="true">
   <picture><source media="(max-aspect-ratio: 9/10)" srcset="/ride/p/${first}.webp"><img src="/ride/l/${first}.webp" alt="" width="1280" height="720" fetchpriority="high"></picture>
@@ -116,9 +119,10 @@ ${page.body}
 <footer>
   <div class="wrap">
     <p class="name"><b>Hornbill</b> <span>Adventures</span></p>
-    <div class="cols4">
+    <div class="cols4 five">
       <div><h2>Games</h2><ul><li><a href="/quad-biking-coorg/">Quad biking in Coorg</a></li><li><a href="/mud-kart-coorg/">Mud kart in Coorg</a></li><li><a href="/paintball-coorg/">Paintball in Coorg</a></li><li><a href="/archery-coorg/">Archery and air rifle</a></li><li><a href="/team-outing-coorg/">Team and college outings</a></li></ul></div>
       <div><h2>Your visit</h2><ul><li><a href="/#plan">Plan your day</a></li><li><a href="/#season">When to come</a></li><li><a href="/#ready">Before you come</a></li><li><a href="/things-to-do-near-kushalnagar/">Things to do near Kushalnagar</a></li><li><a href="/kn/" lang="kn" hreflang="kn">ಕನ್ನಡ</a></li></ul></div>
+      <div><h2>Guides</h2><ul>${pages.filter((p) => p.footer).map((p) => `<li><a href="${p.path}"${p.lang ? ` lang="${p.lang}" hreflang="${p.lang}"` : ''}>${esc(p.footer)}</a></li>`).join('')}</ul></div>
       <div><h2>Find us</h2><address>${PARK.street}<br>${PARK.town}, Coorg<br>${PARK.region} ${PARK.pin}</address><p><a href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></p></div>
       <div><h2>Book</h2><p><a href="${t.tel}" data-track="call">${esc(cfg.phone)}</a><br><a href="${t.wa(book)}" target="_blank" rel="noopener" data-track="whatsapp">WhatsApp the park</a></p><p>Open every day, 9 AM to 8 PM</p>${cfg.instagram ? `<p><a href="${esc(cfg.instagram)}" rel="noopener" target="_blank">Instagram</a></p>` : ''}</div>
     </div>
