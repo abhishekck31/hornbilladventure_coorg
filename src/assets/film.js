@@ -161,14 +161,16 @@
   }
 
   /* ---- layout ---- */
+  var ease = 1, late = 0, seen = 0, panels = [].slice.call(document.querySelectorAll(".panel")), covered = false, skip = 0; // ease: canvas size steps down on slow graphics
   function size() {
-    W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 2 : 1.6); var k = Math.min(1, 1920 / (W * dpr));
+    W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 2 : 1.6); var k = Math.min(1, 1920 / (W * dpr)) * ease;
     canvas.width = Math.round(W * dpr * k); canvas.height = Math.round(H * dpr * k); var s = W / H < 0.9 ? "p" : "l";
     if (s !== set) { set = s; gen++; bitmaps.forEach(function (b) { b && b.close && b.close(); }); blobs = []; state = []; bitmaps = []; fresh = []; flow = null; going = 0; decoding = 0; KEEP = s === "p" ? 22 : 26; painter && painter.reset(); shown = null; if (still) stills(); else { pump(); loadFlow(); } }
     measure(); aim(); dirty = true;
   }
   function stills() { (HOME ? CUM : [FROM, Math.round((FROM + TO) / 2), TO]).forEach(function (i) { if (!state[i]) get(i); }); }
   function aim() {
+    covered = panels.some(function (p) { var r = p.getBoundingClientRect(); return r.top < 70 && r.bottom > window.innerHeight - 10; });
     var w = clamp(toFrame(toU(window.scrollY)), FROM, TO); if (Math.abs(w - want) > 0.001) { want = w; idleAt = performance.now(); } if (cur < 0) cur = want;
     var u = HOME ? stopAt(want) : 1; doc.classList.toggle("riding", HOME && u > 0.5 && u < 5.35);
     if (HOME) { var at = Math.round(u) - 1; rail.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); }); }
@@ -182,6 +184,9 @@
   function tick(ts) {
     if (!visible) { running = false; return; }
     var dt = last ? Math.min((ts - last) / 1000, 0.06) : 0.016; now = ts; last = ts;
+    // a page that cannot keep up gets a smaller picture; a board that hides the film gets fewer redraws
+    if (enter === 1 && !covered) { seen++; if (dt > 0.026) late++; if (seen > 90) { if (late > 45 && ease > 0.5) { ease *= 0.75; size(); } seen = late = 0; } }
+    if (!still && covered && Math.abs(vel) < 0.6 && (skip = (skip + 1) % 4)) { last = ts - dt * 1000; requestAnimationFrame(tick); return; }
     if (still) { var best = null; for (var q = FROM; q <= TO; q++) if (state[q] >= 2 && state[q] !== 9 && (best === null || Math.abs(q - want) < Math.abs(best - want))) best = q; cur = best === null ? want : best; if (best !== null && state[best] === 2) decode(best); if (best !== null && state[best] === 4 && painter && painter.draw(best, best, 0, stopAt(best), { time: 3, px: 0, py: 0 })) show(); running = false; if (going || decoding) setTimeout(wake, 120); return; }
     // glide: a soft spring towards the scroll position, settling on a whole frame when the page rests
     var target = want; if (ts - idleAt > 160 && Math.abs(want - cur) < 0.8) target = Math.round(want);
