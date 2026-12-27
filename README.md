@@ -1,6 +1,53 @@
-# Hornbill Adventures, Coorg
+# Hornbill Adventures
 
-The website of Hornbill Adventures, an adventure park near Kushalnagar in Coorg.
-Visitors plan their day on the page and book by WhatsApp or phone call.
+The website of Hornbill Adventures, an adventure park near Kushalnagar in Coorg. It is a fast, static site: one film-like ride through the park that follows the scroll, a planner that writes the booking message, and a page for each game. Bookings go to WhatsApp or a phone call.
 
-Work in progress: the site is being built in this repository.
+## Build
+
+You need Node 18 or newer. There are no packages to install.
+
+```
+node build.mjs
+```
+
+The finished site is in `dist/`. Any web server can host that folder as it is.
+
+## Change the facts
+
+Everything a visitor might need changed sits in two files.
+
+| What | Where |
+| --- | --- |
+| Phone, WhatsApp number, prices, Google rating, Instagram, map link, site address | `site.config.json` |
+| Games, common questions, places around the park, opening hours | `src/data.mjs` |
+
+A price left as `null` shows "Ask the price on WhatsApp". Fill in the number and a unit such as `"per person"`, and it appears on the price board, in the planner and in the search data together.
+
+Update `rating` by hand from the Google Maps listing now and then, with the day you read it.
+
+## Go live
+
+1. Put the final address in `site.config.json` as `"url": "https://..."`. This adds the canonical links, the share picture address and `sitemap.xml`. Until then they are left out on purpose, so that a test address is never indexed as the real one.
+2. **Cloudflare:** connect this repository, set the build command to `node build.mjs`, and deploy with `npx wrangler deploy`. `wrangler.jsonc` is ready, and the site stays inside the free plan's limits.
+   **Your own server:** run the build and copy `dist/` to the web root. Serve `404.html` for missing pages, and turn on gzip or Brotli. `dist/_headers` lists the caching that works well.
+3. Add the site in Google Search Console, put its code in `googleSiteVerification`, build again and submit `sitemap.xml`.
+4. Optional: put a Cloudflare Web Analytics token in `cloudflareAnalyticsToken`. It counts visits without cookies.
+
+## How it is made
+
+| Part | File |
+| --- | --- |
+| Pages and wording | `src/pages.mjs` |
+| Page frame, search data, head tags | `src/layout.mjs` |
+| Look | `src/assets/style.css` |
+| The film behind the page | `src/assets/film.js` |
+| Planner, map, weather buttons | `src/assets/app.js` |
+| Film frames, motion maps, hornbill | `public/ride/` |
+
+The film is a set of 169 pictures in two shapes, wide (`l`) and tall (`p`). `flow-*.bin` holds how each part of the picture moves from one frame to the next, so the player can draw the steps in between at the full speed of the screen. The hornbill, the mist and the rain are drawn live on top.
+
+Visitors who ask for reduced motion, or who have data saver on, get still pictures instead of the film. Without JavaScript the pages still read and link properly.
+
+## Credits
+
+See `NOTICE.md`.

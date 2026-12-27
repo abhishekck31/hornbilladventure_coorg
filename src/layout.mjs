@@ -71,7 +71,6 @@ export function shell(cfg, page, assets, base, pages) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(page.title)}</title>
 <meta name="description" content="${esc(page.description)}">
-<meta name="claude:search" content="${esc(page.description)}">
 ${url ? `<link rel="canonical" href="${url}">` : ''}
 ${alt}
 <meta name="robots" content="${page.noindex ? 'noindex' : 'index,follow,max-image-preview:large'}">
