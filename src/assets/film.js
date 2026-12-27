@@ -15,7 +15,9 @@
 
   /* ---- where on the page each moment sits ---- */
   var map = [], marks = [].slice.call(document.querySelectorAll("[data-u]"));
+  var lead = document.querySelector(".hero .lead"), leadB = 0;
   function measure() {
+    leadB = lead ? lead.getBoundingClientRect().bottom + window.scrollY : 0;
     var y0 = window.scrollY, h = window.innerHeight; map = [];
     marks.forEach(function (el) {
       var r = el.getBoundingClientRect(), u = el.dataset.u.split(",").map(Number), top = r.top + y0;
@@ -101,8 +103,11 @@
   var PATH = { l: [[0.70, 0.25, 0.27], [0.76, 0.24, 0.24], [0.71, 0.20, 0.22], [0.62, 0.18, 0.21], [0.76, 0.19, 0.22], [0.66, 0.24, 0.25], [0.82, 0.22, 0.17], [0.16, 0.24, 0.16], [0.86, 0.26, 0.15], [0.70, 0.26, 0.28]],
     p: [[0.60, 0.475, 0.60], [0.52, 0.20, 0.52], [0.50, 0.21, 0.50], [0.36, 0.22, 0.48], [0.56, 0.17, 0.48], [0.50, 0.25, 0.54], [0.60, 0.20, 0.36], [0.40, 0.20, 0.34], [0.60, 0.20, 0.34], [0.52, 0.27, 0.60]] };
 
-  // on a wide, short screen the picture is cut above and below: by the river the sky matters more than the grass
-  function lift(u) { if (set !== "l") return 0.38; var ss = function (a, b) { var t = clamp((u - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }; return 0.66 - 0.56 * ss(4.4, 4.95) * (1 - ss(5.3, 6.3)); }
+  // the board covers the lower half of a phone, so there the camera leans in and the action moves up above it;
+  // a wide, short screen cuts the picture above and below, and by the river the sky matters more than the grass
+  function ramp(u, a, b) { var t = clamp((u - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function lean(u) { return set === "p" && HOME ? ramp(u, 0.2, 0.95) * (1 - ramp(u, 4.2, 5)) : 0; }
+  function lift(u) { return set === "l" ? 0.66 - 0.56 * ramp(u, 4.4, 4.95) * (1 - ramp(u, 5.3, 6.3)) : mix(0.38, 1, lean(u)); }
 
   /* ---- drawing with the graphics card ---- */
   var painter = null, live = false;
@@ -163,7 +168,7 @@
       reset: function () { Object.keys(up).forEach(function (i) { free.push(up[i]); }); free.forEach(function (x) { gl.deleteTexture(x.t); }); free = []; made = 0; up = {}; flowKey = ""; fw = 0; hdAt = -1; },
       draw: function (a, b, t, u, s) {
         var A = frame(a), B = b === a ? A : frame(b); if (!A || !B) return false; var on = b !== a && motion(a, b);
-        gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); gl.useProgram(film.p); var U = film.u, sa = W / H, ia = A.w / A.h, cx = 1, cy = 1; if (sa > ia) cy = ia / sa; else cx = sa / ia;
+        gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); gl.useProgram(film.p); var U = film.u, sa = W / H, ia = A.w / A.h, cx = 1, cy = 1; if (sa > ia) cy = ia / sa; else cx = sa / ia; var z = 1 + 0.2 * lean(u); cx /= z; cy /= z;
         gl.uniform4f(U.cover, cx * 0.985, cy * 0.985, (1 - cx * 0.985) * (set === "l" ? 0.60 : 0.5), (1 - cy * 0.985) * lift(u)); gl.uniform1f(U.t, t); gl.uniform1f(U.on, on ? 1 : 0); gl.uniform1f(U.time, s.time); gl.uniform1f(U.asp, sa); gl.uniform2f(U.ptr, s.px, s.py); gl.uniform3f(U.wx, weather.mist, weather.rain, weather.sun); gl.uniform3fv(U.sky, hue(SKY, u)); gl.uniform2f(U.hd, a === hdAt && hdTex ? s.hd : 0, b === hdAt && hdTex ? s.hd : 0);
         [[film.u.A, A.t], [film.u.B, B.t], [film.u.F, on ? flowTex : zero], [film.u.X, hdTex || zero]].forEach(function (x, i) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x[1]); gl.uniform1i(x[0], i); }); gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -222,7 +227,7 @@
       var P = PATH[set], n = Math.min(Math.floor(u), 8), k = u - n; k = k * k * (3 - 2 * k); var e = 1 - Math.pow(1 - enter, 3), beat = clamp(1 + Math.abs(vel) * 0.028, 1, 2.1), glide = Math.sin(time * 0.33 + 3.4) > 0.76 && Math.abs(vel) < 2;
       if (glide && Math.abs((phase % 24) - 15.6) < 0.6) beat = 0; phase += dt * 27 * beat; flip = clamp(flip + (vel < -6 ? dt * 5 : vel > 2 ? -dt * 5 : 0), 0, 1); var arc = Math.sin(k * Math.PI);
       var bird = { x: mix(P[n][0], P[n + 1][0], k) + 0.012 * Math.sin(time * 0.5) - (1 - e) * 0.85, y: mix(P[n][1], P[n + 1][1], k) + 0.010 * Math.sin(time * 0.9) + arc * 0.035 + (1 - e) * 0.16, w: mix(P[n][2], P[n + 1][2], k) * (1 - 0.12 * arc), r: -0.05 + clamp(vel * 0.004, -0.10, 0.10) + 0.03 * Math.sin(time * 0.7) - (1 - e) * 0.18, flip: flip > 0.5 ? 1 : 0, f: Math.floor(phase) % 24, a: 1 };
-      if (set === "l") bird.w *= Math.min(1, 1.85 / (W / H)); bird.y = Math.max(bird.y, 70 / H + bird.w * W / H * 0.40); bird.w *= 0.35 + 0.65 * Math.abs(1 - 2 * flip); if (flip > 0.5) bird.r = -bird.r;
+      if (set === "l") bird.w *= Math.min(1, 1.85 / (W / H)); bird.y = Math.max(bird.y, 70 / H + bird.w * W / H * 0.40, set === "p" && k < 1 && n === 0 ? mix((leadB + 6) / H + bird.w * W / H * 0.36, 0, Math.min(1, k * 2)) : 0); bird.w *= 0.35 + 0.65 * Math.abs(1 - 2 * flip); if (flip > 0.5) bird.r = -bird.r;
       if (painter.draw(a, b, clamp(t, 0, 1), u, { time: time, px: px, py: py, bird: bird, hd: hdHave >= 0 ? hdMix : 0 })) show();
     }
     requestAnimationFrame(tick);

@@ -230,7 +230,7 @@ footer p+p{margin-top:8px}
   .scene{min-height:190vh;min-height:190svh;align-items:flex-end}
   .scene>.sign{top:auto;bottom:calc(var(--dockh) + 14px)}
   .scene.hero{flex-direction:column;align-items:flex-start;justify-content:space-between;padding-top:22px;padding-bottom:calc(var(--dockh) + 22px)}
-  .hero::before{bottom:0;background:linear-gradient(rgba(240,242,236,.94),rgba(240,242,236,.66) 34%,rgba(240,242,236,0) 52%);-webkit-mask:none;mask:none}
+  .hero::before{bottom:0;background:linear-gradient(#f0f1eb,#f0f1eb 24%,rgba(240,241,235,.9) 36%,rgba(240,241,235,.62) 44%,rgba(240,241,235,0) 56%);-webkit-mask:none;mask:none}
   .intro{max-width:36em}
   .hero .facts{background:var(--white);padding:10px 14px 8px;border-radius:4px;width:fit-content}
   .home .hero .intro{display:flex;flex-direction:column;flex:1;align-items:flex-start}.home .hero .btns{margin-top:auto}
