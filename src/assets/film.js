@@ -1,0 +1,211 @@
+/* The film behind the page: one camera flight through the park.
+   Scroll picks a moment; the player glides to it and draws the motion in between frames on the graphics card.
+   Without WebGL 2 it falls back to a plain canvas, and with reduced motion or data saver it only shows still pictures. */
+(function () {
+  "use strict";
+  var box = document.getElementById("film"); if (!box) return;
+  var doc = document.documentElement, ROOT = doc.dataset.root || "/", canvas = box.querySelector("canvas");
+  var SEG = [22, 22, 22, 22, 20, 18, 14, 14, 14], CUM = [0]; SEG.forEach(function (n) { CUM.push(CUM[CUM.length - 1] + n); });
+  var N = CUM[CUM.length - 1] + 1, FROM = +box.dataset.from, TO = +box.dataset.to, HOME = FROM === 0 && TO === N - 1;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)"), net = navigator.connection || {};
+  var light = net.saveData || /2g/.test(net.effectiveType || ""), slow = net.effectiveType === "3g", still = calm.matches || light;
+  var W = 0, H = 0, dpr = 1, set = "", cur = -1, want = 0, vel = 0, idleAt = 0, dirty = true, visible = true, t0 = performance.now(), now = 0, last = 0;
+  var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; }, mix = function (a, b, t) { return a + (b - a) * t; }, pad = function (n) { return ("00" + n).slice(-3); };
+  var weather = { mist: 0, rain: 0, sun: 0 }, goalW = { mist: 0, rain: 0, sun: 0 };
+
+  /* ---- where on the page each moment sits ---- */
+  var map = [], marks = [].slice.call(document.querySelectorAll("[data-u]"));
+  function measure() {
+    var y0 = window.scrollY, h = window.innerHeight; map = [];
+    marks.forEach(function (el) {
+      var r = el.getBoundingClientRect(), u = el.dataset.u.split(",").map(Number), top = r.top + y0;
+      if (u.length === 1) map.push([Math.max(0, top + r.height / 2 - h / 2), u[0]]);
+      else map.push([top - h * 0.5, u[0]], [top + r.height - h * 0.5, u[1]]);
+    });
+    if (map.length) { map[0][0] = 0; var end = Math.max(1, doc.scrollHeight - h); map[map.length - 1][0] = Math.min(map[map.length - 1][0], end); }
+  }
+  function toU(y) {
+    if (!map.length) return 0; if (y <= map[0][0]) return map[0][1];
+    for (var i = 1; i < map.length; i++) if (y < map[i][0]) { var a = map[i - 1], b = map[i]; return mix(a[1], b[1], (y - a[0]) / Math.max(1, b[0] - a[0])); }
+    return map[map.length - 1][1];
+  }
+  function toFrame(u) {
+    if (!HOME) return mix(FROM, TO, clamp(u, 0, 1));
+    var i = Math.min(Math.floor(u), SEG.length - 1); return CUM[i] + (u - i) * SEG[i];
+  }
+  function stopAt(f) { var i = 0; while (i < SEG.length - 1 && CUM[i + 1] <= f) i++; return i + (f - CUM[i]) / SEG[i]; }
+
+  /* ---- frames: fetched in order of need, decoded off the main thread ---- */
+  var blobs = [], state = [], bitmaps = [], going = 0, gen = 0;
+  function want4(i) {
+    var d = Math.abs(i - Math.round(cur < 0 ? want : cur)), ahead = (i - want) * (vel < 0 ? -1 : 1) >= 0 ? 1 : 1.7, s = i % 8 === 0 ? 0 : i % 4 === 0 ? 14 : i % 2 === 0 ? 30 : slow ? 1e4 : 52;
+    return d * ahead * (d < 12 ? 0.6 : 1.5) + s * (d < 6 ? 0.3 : 1);
+  }
+  function pump() {
+    if (still) return;
+    while (going < 6) {
+      var best = -1, bs = 1e4; for (var i = FROM; i <= TO; i++) if (!state[i]) { var c = want4(i); if (c < bs) { bs = c; best = i; } }
+      if (best < 0) return; get(best);
+    }
+  }
+  function get(i) {
+    var g = gen; state[i] = 1; going++;
+    fetch(ROOT + "ride/" + set + "/" + pad(i) + ".webp").then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { going--; if (g !== gen) return; blobs[i] = b; state[i] = 2; if (Math.abs(i - cur) < 16) decode(i); pump(); }, function () { going--; if (g === gen) state[i] = 9; pump(); });
+  }
+  var plain = false, decoding = 0;
+  function decode(i) {
+    if (state[i] !== 2 || decoding > 4) return; var g = gen; state[i] = 3; decoding++;
+    var opt = { premultiplyAlpha: "none", colorSpaceConversion: "none" }, p = plain ? createImageBitmap(blobs[i]) : createImageBitmap(blobs[i], opt).catch(function () { plain = true; return createImageBitmap(blobs[i]); });
+    p.then(function (b) { decoding--; if (g !== gen) { b.close && b.close(); return; } bitmaps[i] = b; state[i] = 4; dirty = true; near(); }, function () { decoding--; if (g === gen) state[i] = 9; });
+  }
+  var KEEP = 26;
+  function near() {
+    var c = Math.round(cur), dir = vel < -0.02 ? -1 : 1, j, i;
+    for (j = 0; j <= 12 && decoding < 5; j++) { i = c + j * dir; if (state[i] === 2) decode(i); i = c - j * dir; if (j < 7 && state[i] === 2) decode(i); }
+    if (decoding < 2) for (i = FROM; i <= TO; i += 8) if (state[i] === 2 && Math.abs(i - c) < 40) { decode(i); break; }
+    var have = []; for (i = FROM; i <= TO; i++) if (state[i] === 4) have.push(i);
+    if (have.length > KEEP) { have.sort(function (a, b) { return Math.abs(b - c) - Math.abs(a - c); }); have.slice(0, have.length - KEEP).forEach(function (k) { bitmaps[k].close && bitmaps[k].close(); bitmaps[k] = null; state[k] = 2; painter && painter.drop(k); }); }
+  }
+
+  /* ---- motion between frames ---- */
+  var flow = null;
+  function loadFlow() {
+    if (still || typeof DecompressionStream === "undefined") return; var g = gen;
+    fetch(ROOT + "ride/flow-" + set + ".bin").then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }).then(function (buf) {
+      if (g !== gen) return; var v = new DataView(buf), w = v.getUint16(0, true), h = v.getUint16(2, true), n = v.getUint16(4, true), src = new Uint8Array(buf, 8), len = w * h * 2, data = new Int16Array(n * len), half = n * len;
+      // bytes are split into low and high halves, and rows hold differences
+      for (var k = 0; k < half; k++) data[k] = src[k] | (src[k + half] << 8);
+      for (k = 0; k < n * 2; k++) { var o = k * w * h; for (var i = 1; i < w * h; i++) data[o + i] = (data[o + i] + data[o + i - (i % w ? 1 : w)]) | 0; }
+      flow = { w: w, h: h, n: n, d: data, q: v.getUint16(6, true) }; dirty = true;
+    }).catch(function () {});
+  }
+
+  /* ---- colours that go with the hour ---- */
+  var SKY = [[0.94, 0.89, 0.82], [0.82, 0.88, 0.88], [0.82, 0.88, 0.92], [0.84, 0.90, 0.90], [0.92, 0.87, 0.78], [0.88, 0.70, 0.60], [0.66, 0.56, 0.62], [0.36, 0.43, 0.58], [0.58, 0.63, 0.73], [0.94, 0.88, 0.80]];
+  var BIRD = [[1.04, 0.98, 0.90], [1, 1, 1], [1.03, 1.02, 1], [1, 1, 0.98], [1.04, 0.96, 0.86], [0.92, 0.70, 0.56], [0.62, 0.46, 0.50], [0.26, 0.31, 0.44], [0.48, 0.52, 0.60], [1.04, 0.97, 0.88]];
+  var GLOW = [0.25, 0.1, 0.1, 0.12, 0.3, 0.45, 0.75, 1, 0.8, 0.25];
+  function hue(T, u) { var i = Math.min(Math.floor(u), T.length - 2), t = u - i; return typeof T[0] === "number" ? mix(T[i], T[i + 1], t) : [0, 1, 2].map(function (k) { return mix(T[i][k], T[i + 1][k], t); }); }
+  // the hornbill: place on screen (0..1) and size, per stop
+  var PATH = { l: [[0.70, 0.25, 0.27], [0.76, 0.24, 0.24], [0.71, 0.20, 0.22], [0.62, 0.18, 0.21], [0.76, 0.19, 0.22], [0.66, 0.24, 0.25], [0.82, 0.22, 0.17], [0.16, 0.24, 0.16], [0.86, 0.26, 0.15], [0.70, 0.26, 0.28]],
+    p: [[0.60, 0.475, 0.60], [0.52, 0.20, 0.52], [0.50, 0.21, 0.50], [0.36, 0.22, 0.48], [0.56, 0.17, 0.48], [0.50, 0.25, 0.54], [0.60, 0.20, 0.36], [0.40, 0.20, 0.34], [0.60, 0.20, 0.34], [0.52, 0.27, 0.60]] };
+
+  /* ---- drawing with the graphics card ---- */
+  var painter = null;
+  function gpu() {
+    var gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power", desynchronized: false }); if (!gl) return null;
+    function prog(v, f) {
+      var p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (s) { var o = gl.createShader(s[0]); gl.shaderSource(o, "#version 300 es\nprecision highp float;\n" + s[1]); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); });
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p: p, u: u };
+    }
+    var FULL = "out vec2 v;void main(){vec2 q=vec2((gl_VertexID<<1)&2,gl_VertexID&2);v=vec2(q.x,1.-q.y);gl_Position=vec4(q*2.-1.,0.,1.);}";
+    var film = prog(FULL, [
+      "in vec2 v;out vec4 o;uniform sampler2D A,B,F;uniform float t,on,time,asp;uniform vec4 cover;uniform vec2 ptr;uniform vec3 wx,sky;",
+      "float h1(float n){return fract(sin(n*127.1)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+      "float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}",
+      "float fbm(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.29+ns(p*4.3+3.)*.16;}",
+      "float inb(vec2 p){vec2 e=smoothstep(vec2(-.002),vec2(.02),p)*smoothstep(vec2(-.002),vec2(.02),1.-p);return e.x*e.y;}",
+      "float rain(vec2 p,float n,float sp){p.x+=p.y*.13;p.x*=n*asp;float c=floor(p.x);p.y=p.y*n*.085-time*sp*(.8+.4*h1(c))+h1(c*3.7)*9.;float r=h2(vec2(c,floor(p.y)));vec2 g=fract(vec2(p.x,p.y))-.5;return smoothstep(.055,.0,abs(g.x+(r-.5)*.7))*smoothstep(.5,.05,abs(g.y))*step(.5,r);}",
+      "void main(){vec2 uv=v*cover.xy+cover.zw;vec2 f=texture(F,uv).rg*on;uv+=ptr*(.0025+.010*clamp(abs(f.x)*7.,0.,1.));",
+      "vec2 ua=uv-t*f,ub=uv+(1.-t)*f;vec3 a=texture(A,ua).rgb,b=texture(B,ub).rgb;",
+      "float d=length(a-b),w=mix(.5,.10,smoothstep(.10,.42,d)),k=smoothstep(.5-w,.5+w,t);float ia=inb(ua)+.002,ib=inb(ub)+.002;k=k*ib/(k*ib+(1.-k)*ia);if(on<.5)k=step(.5,t);vec3 c=mix(a,b,k);",
+      "vec2 q=vec2(v.x*asp,v.y);float m=smoothstep(.42,.86,fbm(q*vec2(1.7,4.2)+vec2(time*.020,time*.004)))*smoothstep(.10,.40,v.y)*smoothstep(1.02,.62,v.y);c=mix(c,sky,m*(.16+.62*wx.x));c=mix(c,sky,wx.x*.20);",
+      "if(wx.z>.001){c=mix(c,pow(c,vec3(.90))*vec3(1.13,1.05,.90),wx.z);}",
+      "if(wx.y>.001){float l=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(l),c,.62)*vec3(.60,.70,.76)+vec3(.02,.03,.04),wx.y);float r=rain(q,26.,2.3)*.30+rain(q+3.1,46.,3.0)*.20+rain(q+8.7,80.,3.8)*.13;c+=r*wx.y*vec3(.86,.93,.96);}",
+      "o=vec4(c,1.);}"].join("\n"));
+    var sprite = prog("uniform vec4 box;uniform vec2 rot;uniform float flip,res;uniform vec2 cell;out vec2 v;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);vec2 p=(q-.5)*box.zw;p.y/=res;p=vec2(p.x*rot.x-p.y*rot.y,p.x*rot.y+p.y*rot.x);p.y*=res;q.x=mix(q.x,1.-q.x,flip);v=(cell+q)/vec2(6.,4.);gl_Position=vec4((box.xy+p)*2.-1.,0.,1.)*vec4(1,-1,1,1);}",
+      "in vec2 v;out vec4 o;uniform sampler2D S;uniform vec3 tint;uniform float al;void main(){vec4 c=texture(S,v);o=vec4(c.rgb*tint,c.a)*al;}");
+    var dots = prog("uniform float time,asp,px,glow;out float a;out float g;float h(float n){return fract(sin(n*91.7)*47453.5);}void main(){float i=float(gl_VertexID);vec2 p=vec2(h(i),.30+.62*h(i+40.));p+=vec2(sin(time*.21*(.5+h(i+9.))+i),cos(time*.17*(.5+h(i+5.))+i*2.))*.05;float tw=pow(.5+.5*sin(time*(.7+1.3*h(i+3.))+i*4.),3.);a=mix(.10*h(i+2.),tw,glow)*step(h(i+7.),mix(.45,1.,glow));g=glow;gl_PointSize=px*mix(2.2+2.*h(i+1.),5.+7.*h(i+1.),glow);gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);}",
+      "in float a;in float g;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float k=mix(smoothstep(1.,.2,d),smoothstep(1.,.0,d)*.35+smoothstep(.32,.05,d),g);vec3 c=mix(vec3(1.,.96,.86),vec3(1.,.86,.36),g);o=vec4(c,0.)*k*a;}");
+    gl.bindVertexArray(gl.createVertexArray()); gl.disable(gl.DEPTH_TEST);
+    function tex(l) { var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, l || gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; }
+    var up = {}, free = [], flowTex = tex(), flowKey = "", zero = tex(), birdTex = null, birdReady = false, fw = 0;
+    gl.bindTexture(gl.TEXTURE_2D, zero); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    function frame(i) {
+      if (up[i]) return up[i]; var b = bitmaps[i]; if (!b) return null; var x = free.pop(), fresh = !x || x.w !== b.width; if (!x) x = { t: tex() };
+      gl.bindTexture(gl.TEXTURE_2D, x.t); if (fresh) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); x.w = b.width; x.h = b.height; } else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); up[i] = x; return x;
+    }
+    function motion(a, b) {
+      var key = set + a + "-" + b; if (key === flowKey) return true; if (!flow || b - a > 8 || b > flow.n) return false;
+      var n = flow.w * flow.h, F = new Float32Array(n * 2); for (var k = a; k < b; k++) { var o = k * n * 2; for (var i = 0; i < n; i++) { F[i * 2] += flow.d[o + i] / flow.q; F[i * 2 + 1] += flow.d[o + n + i] / flow.q; } }
+      gl.bindTexture(gl.TEXTURE_2D, flowTex); if (fw !== flow.w) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, flow.w, flow.h, 0, gl.RG, gl.FLOAT, F); fw = flow.w; } else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, flow.w, flow.h, gl.RG, gl.FLOAT, F); flowKey = key; return true;
+    }
+    var im = new Image(); im.onload = function () { birdTex = tex(); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, birdTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); birdReady = true; dirty = true; };
+    if (!still) im.src = ROOT + "ride/bird-" + (Math.min(window.innerWidth, window.innerHeight) < 700 ? "p" : "l") + ".webp";
+    return {
+      drop: function (i) { if (up[i]) { free.push(up[i]); delete up[i]; } },
+      reset: function () { Object.keys(up).forEach(function (i) { free.push(up[i]); }); up = {}; flowKey = ""; fw = 0; },
+      draw: function (a, b, t, u, s) {
+        var A = frame(a), B = b === a ? A : frame(b); if (!A || !B) return false; var on = b !== a && motion(a, b);
+        gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); gl.useProgram(film.p); var U = film.u, sa = W / H, ia = A.w / A.h, cx = 1, cy = 1; if (sa > ia) cy = ia / sa; else cx = sa / ia;
+        gl.uniform4f(U.cover, cx * 0.985, cy * 0.985, (1 - cx * 0.985) * (set === "l" ? 0.60 : 0.5), (1 - cy * 0.985) * (set === "l" ? 0.5 : 0.38)); gl.uniform1f(U.t, t); gl.uniform1f(U.on, on ? 1 : 0); gl.uniform1f(U.time, s.time); gl.uniform1f(U.asp, sa); gl.uniform2f(U.ptr, s.px, s.py); gl.uniform3f(U.wx, weather.mist, weather.rain, weather.sun); gl.uniform3fv(U.sky, hue(SKY, u));
+        [[film.u.A, A.t], [film.u.B, B.t], [film.u.F, on ? flowTex : zero]].forEach(function (x, i) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x[1]); gl.uniform1i(x[0], i); }); gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        if (s.bird && birdReady) { gl.useProgram(sprite.p); U = sprite.u; var q = s.bird; gl.bindTexture(gl.TEXTURE_2D, birdTex); gl.uniform1i(U.S, 0); gl.uniform4f(U.box, q.x, q.y, q.w, q.w * (480 / 512) * sa); gl.uniform1f(U.res, sa); gl.uniform2f(U.rot, Math.cos(q.r), Math.sin(q.r)); gl.uniform1f(U.flip, q.flip); gl.uniform2f(U.cell, q.f % 6, Math.floor(q.f / 6)); gl.uniform3fv(U.tint, hue(BIRD, u)); gl.uniform1f(U.al, q.a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        if (!still) { gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(dots.p); U = dots.u; gl.uniform1f(U.time, s.time); gl.uniform1f(U.px, dpr); gl.uniform1f(U.glow, hue(GLOW, u)); gl.drawArrays(gl.POINTS, 0, 60); }
+        return true;
+      }
+    };
+  }
+  function simple() {
+    var c = canvas.getContext("2d"); if (!c) return null;
+    return { drop: function () {}, reset: function () {}, draw: function (a, b, t) { var m = bitmaps[t > 0.5 ? b : a]; if (!m) return false; var k = Math.max(canvas.width / m.width, canvas.height / m.height), w = m.width * k, h = m.height * k; c.drawImage(m, (canvas.width - w) * (set === "l" ? 0.6 : 0.5), (canvas.height - h) * (set === "l" ? 0.5 : 0.38), w, h); return true; } };
+  }
+
+  /* ---- layout ---- */
+  function size() {
+    W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 2 : 1.6); var k = Math.min(1, 1920 / (W * dpr));
+    canvas.width = Math.round(W * dpr * k); canvas.height = Math.round(H * dpr * k); var s = W / H < 0.9 ? "p" : "l";
+    if (s !== set) { set = s; gen++; bitmaps.forEach(function (b) { b && b.close && b.close(); }); blobs = []; state = []; bitmaps = []; flow = null; going = 0; decoding = 0; KEEP = s === "p" ? 22 : 26; painter && painter.reset(); shown = null; if (still) stills(); else { pump(); loadFlow(); } }
+    measure(); aim(); dirty = true;
+  }
+  function stills() { (HOME ? CUM : [FROM, Math.round((FROM + TO) / 2), TO]).forEach(function (i) { if (!state[i]) get(i); }); }
+  function aim() {
+    var w = clamp(toFrame(toU(window.scrollY)), FROM, TO); if (Math.abs(w - want) > 0.001) { want = w; idleAt = performance.now(); } if (cur < 0) cur = want;
+    var u = HOME ? stopAt(want) : 1; doc.classList.toggle("riding", HOME && u > 0.5 && u < 5.35);
+    if (HOME) { var at = Math.round(u) - 1; rail.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); }); }
+    wake();
+  }
+  var rail = [].slice.call(document.querySelectorAll("#rail a"));
+
+  /* ---- the loop ---- */
+  var running = false, shown = null, phase = 0, flip = 0, px = 0, py = 0, gx = 0, gy = 0, enter = 0, fps = 0;
+  function wake() { if (!running && visible) { running = true; last = 0; requestAnimationFrame(tick); } }
+  function tick(ts) {
+    if (!visible) { running = false; return; }
+    var dt = last ? Math.min((ts - last) / 1000, 0.06) : 0.016; now = ts; last = ts;
+    if (still) { var best = null; for (var q = FROM; q <= TO; q++) if (state[q] >= 2 && state[q] !== 9 && (best === null || Math.abs(q - want) < Math.abs(best - want))) best = q; cur = best === null ? want : best; if (best !== null && state[best] === 2) decode(best); if (best !== null && state[best] === 4 && painter && painter.draw(best, best, 0, stopAt(best), { time: 3, px: 0, py: 0 })) show(); running = false; if (going || decoding) setTimeout(wake, 120); return; }
+    // glide: a soft spring towards the scroll position, settling on a whole frame when the page rests
+    var target = want; if (ts - idleAt > 160 && Math.abs(want - cur) < 0.8) target = Math.round(want);
+    var gap = target - cur, step = gap * (1 - Math.exp(-dt * (Math.abs(gap) > 30 ? 5 : 7.5))), max = 110 * dt; step = clamp(step, -max, max); if (Math.abs(gap) < 0.004) step = gap; cur += step; vel = mix(vel, step / Math.max(dt, 0.001), 0.18);
+    ["mist", "rain", "sun"].forEach(function (k) { weather[k] += (goalW[k] - weather[k]) * (1 - Math.exp(-dt * 2.2)); if (Math.abs(goalW[k] - weather[k]) < 0.002) weather[k] = goalW[k]; });
+    px += (gx - px) * Math.min(1, dt * 3); py += (gy - py) * Math.min(1, dt * 3);
+    near(); if ((fps = (fps + 1) % 10) === 0) pump();
+    var a = -1, b = -1, i; for (i = Math.floor(cur + 1e-4); i >= FROM && i > cur - 24; i--) if (state[i] === 4) { a = i; break; } for (i = Math.ceil(cur - 1e-4); i <= TO && i < cur + 24; i++) if (state[i] === 4) { b = i; break; }
+    if (a < 0) a = b; if (b < 0) b = a;
+    if (a >= 0 && painter) {
+      var u = stopAt(cur), t = b === a ? 0 : (cur - a) / (b - a), time = (ts - t0) / 1000; enter = Math.min(1, enter + dt / 2.6);
+      var P = PATH[set], n = Math.min(Math.floor(u), 8), k = u - n; k = k * k * (3 - 2 * k); var e = 1 - Math.pow(1 - enter, 3), beat = clamp(1 + Math.abs(vel) * 0.028, 1, 2.1), glide = Math.sin(time * 0.33) > 0.72 && Math.abs(vel) < 2;
+      if (glide && Math.abs((phase % 24) - 20.5) < 0.8) beat = 0; phase += dt * 27 * beat; flip = clamp(flip + (vel < -6 ? dt * 5 : vel > 2 ? -dt * 5 : 0), 0, 1); var arc = Math.sin(k * Math.PI);
+      var bird = { x: mix(P[n][0], P[n + 1][0], k) + 0.012 * Math.sin(time * 0.5) - (1 - e) * 0.85, y: mix(P[n][1], P[n + 1][1], k) + 0.010 * Math.sin(time * 0.9) + arc * 0.035 + (1 - e) * 0.16, w: mix(P[n][2], P[n + 1][2], k) * (1 - 0.12 * arc), r: -0.05 + clamp(vel * 0.004, -0.10, 0.10) + 0.03 * Math.sin(time * 0.7) - (1 - e) * 0.18, flip: flip > 0.5 ? 1 : 0, f: Math.floor(phase) % 24, a: 1 };
+      bird.w *= 0.35 + 0.65 * Math.abs(1 - 2 * flip); if (flip > 0.5) bird.r = -bird.r;
+      if (painter.draw(a, b, clamp(t, 0, 1), u, { time: time, px: px, py: py, bird: bird })) show();
+    }
+    requestAnimationFrame(tick);
+  }
+  function show() { if (!shown) { shown = true; box.classList.add("on"); } }
+
+  /* ---- start ---- */
+  try { painter = gpu(); } catch (err) { painter = null; if (window.console) console.warn("film: plain drawing,", err.message); var c2 = canvas.cloneNode(); canvas.replaceWith(c2); canvas = c2; }
+  if (!painter) painter = simple();
+  if (typeof createImageBitmap === "undefined" || !painter) return;
+  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); box.classList.remove("on"); shown = null; visible = false; });
+  canvas.addEventListener("webglcontextrestored", function () { try { painter = gpu(); visible = true; wake(); } catch (e) {} });
+  size(); window.addEventListener("scroll", aim, { passive: true });
+  var rs; window.addEventListener("resize", function () { clearTimeout(rs); rs = setTimeout(function () { if (box.clientWidth !== W || Math.abs(box.clientHeight - H) > 90) size(); else { measure(); aim(); } }, 140); });
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { measure(); aim(); }); ro.observe(document.getElementById("main")); }
+  document.addEventListener("visibilitychange", function () { visible = !document.hidden; if (visible) wake(); });
+  if (window.matchMedia("(hover:hover) and (pointer:fine)").matches && !still) window.addEventListener("pointermove", function (e) { gx = (e.clientX / W - 0.5) * 2; gy = (e.clientY / H - 0.5) * 2; }, { passive: true });
+  if (calm.addEventListener) calm.addEventListener("change", function () { location.reload(); });
+  window.FILM = { weather: function (k) { ["mist", "rain", "sun"].forEach(function (x) { goalW[x] = x === k ? 1 : 0; }); if (still) { weather = { mist: +(k === "mist"), rain: +(k === "rain"), sun: +(k === "sun") }; } wake(); }, _t: { toU: toU, toFrame: toFrame, stopAt: stopAt, measure: measure } };
+})();

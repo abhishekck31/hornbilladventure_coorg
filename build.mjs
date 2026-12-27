@@ -1,0 +1,72 @@
+// Builds the site into dist/. No packages needed: node build.mjs
+//   SITE_URL=https://example.com node build.mjs   sets the address used for search engines
+//   node build.mjs --relative                      makes a copy that also works from a sub-folder
+import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { shell } from './src/layout.mjs';
+import { pages as makePages } from './src/pages.mjs';
+import { GAMES, PLACES } from './src/data.mjs';
+
+const root = dirname(fileURLToPath(import.meta.url)), relative = process.argv.includes('--relative');
+const out = join(root, relative ? 'dist-preview' : 'dist');
+const cfg = JSON.parse(await readFile(join(root, 'site.config.json'), 'utf8'));
+const base = (process.env.SITE_URL || cfg.url || '').replace(/\/+$/, '');
+if (!/^\d{11,15}$/.test(cfg.whatsapp)) throw new Error('site.config.json: whatsapp must be digits with the country code, e.g. 919876543210');
+
+await rm(out, { recursive: true, force: true });
+await mkdir(out, { recursive: true });
+await cp(join(root, 'public'), out, { recursive: true });
+
+const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
+const data = `window.PARK=${JSON.stringify({ wa: cfg.whatsapp, games: GAMES.map((g) => ({ id: g.id, name: g.name, ...cfg.prices[g.id] })), places: PLACES })};\n`;
+const css = await readFile(join(root, 'src/assets/style.css'), 'utf8');
+const film = await readFile(join(root, 'src/assets/film.js'), 'utf8');
+const app = data + (await readFile(join(root, 'src/assets/app.js'), 'utf8'));
+const assets = { css: `assets/style.${hash(css)}.css`, film: `assets/film.${hash(film)}.js`, app: `assets/app.${hash(app)}.js` };
+await mkdir(join(out, 'assets'), { recursive: true });
+await writeFile(join(out, assets.css), relative ? css.replace(/url\(\//g, 'url(../') : css);
+await writeFile(join(out, assets.film), film);
+await writeFile(join(out, assets.app), app);
+
+const pages = makePages(cfg);
+for (const p of pages) {
+  let html = shell(cfg, p, assets, base, pages).replace(/^\s*\n/gm, '');
+  const file = p.path.endsWith('.html') ? p.path.slice(1) : p.path.slice(1) + 'index.html';
+  if (relative) {
+    const up = '../'.repeat(file.split('/').length - 1) || './';
+    html = html.replace(/(href|src|srcset)="\/(?!\/)([^"]*)"/g, (_, a, rest) => {
+      const [path, tail = ''] = rest.split(/(?=[?#])/), extra = rest.slice(path.length);
+      return `${a}="${up}${path === '' || path.endsWith('/') ? path + 'index.html' : path}${extra}"`;
+    }).replace('<html ', `<html data-root="${up}" `);
+  }
+  await mkdir(dirname(join(out, file)), { recursive: true });
+  await writeFile(join(out, file), html);
+}
+
+if (!relative) {
+  const live = pages.filter((p) => !p.noindex);
+  const today = new Date().toISOString().slice(0, 10);
+  if (base) {
+    await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${live.map((p) => `<url><loc>${base}${p.path}</loc><lastmod>${today}</lastmod>${(p.alternates || []).map(([l, h]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${base}${h}"/>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
+  }
+  await writeFile(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n${base ? `\nSitemap: ${base}/sitemap.xml\n` : ''}`);
+  await writeFile(join(out, '_headers'), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/ride/*
+  Cache-Control: public, max-age=2592000
+/img/*
+  Cache-Control: public, max-age=604800
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+`);
+}
+await writeFile(join(out, 'site.webmanifest'), JSON.stringify({ name: 'Hornbill Adventures', short_name: 'Hornbill', start_url: './', display: 'browser', background_color: '#dfe6e0', theme_color: '#123a2b', icons: [{ src: './favicon.png', sizes: '192x192', type: 'image/png' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png' }] }));
+console.log(`${pages.length} pages written to ${relative ? 'dist-preview' : 'dist'}/${base ? ' for ' + base : '. No site address set yet: canonical links and the sitemap are left out. Set "url" in site.config.json.'}`);

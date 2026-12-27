@@ -1,0 +1,131 @@
+import { PARK, GAMES, FAQ } from './data.mjs';
+
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+
+export function tools(cfg) {
+  const tel = 'tel:' + cfg.phone.replace(/[^+\d]/g, '');
+  const wa = (text) => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`;
+  const price = (id) => cfg.prices[id] || { price: null, unit: '' };
+  const cost = (id) => (price(id).price ? `${rupees(price(id).price)} ${price(id).unit}` : 'Ask us the price');
+  return { tel, wa, price, cost };
+}
+
+const NAV = [
+  ['/#prices', 'Games and prices'],
+  ['/#plan', 'Plan your day'],
+  ['/things-to-do-near-kushalnagar/', 'Around the park'],
+  ['/#reach', 'Getting here'],
+];
+
+function business(cfg, base) {
+  const offers = GAMES.filter((g) => cfg.prices[g.id]?.price).map((g) => ({
+    '@type': 'Offer', price: String(cfg.prices[g.id].price), priceCurrency: 'INR', description: `${g.name}, ${cfg.prices[g.id].unit}`,
+    itemOffered: { '@type': 'Service', name: g.name, areaServed: 'Kodagu (Coorg), Karnataka' },
+  }));
+  const id = base ? base + '/#park' : '#park';
+  return {
+    '@type': ['SportsActivityLocation', 'TouristAttraction'], '@id': id, name: PARK.name,
+    description: 'Adventure park near Kushalnagar in Coorg with quad biking, paintball, a zip line, rope activities, archery and air rifle shooting.',
+    ...(base ? { url: base + '/', image: [base + '/img/share.jpg'] } : {}),
+    telephone: cfg.phone, currenciesAccepted: 'INR',
+    address: { '@type': 'PostalAddress', streetAddress: PARK.street, addressLocality: PARK.town, addressRegion: PARK.region, postalCode: PARK.pin, addressCountry: 'IN' },
+    geo: { '@type': 'GeoCoordinates', latitude: PARK.lat, longitude: PARK.lng }, hasMap: cfg.maps,
+    openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: PARK.opens, closes: PARK.closes },
+    ...(cfg.instagram ? { sameAs: [cfg.instagram] } : {}),
+    makesOffer: offers,
+    amenityFeature: [
+      { '@type': 'LocationFeatureSpecification', name: 'Wheelchair accessible entrance', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Wheelchair accessible parking', value: true },
+    ],
+  };
+}
+
+export function jsonld(cfg, page, base) {
+  const graph = [business(cfg, base)];
+  if (page.path === '/') graph.push({ '@type': 'WebSite', name: PARK.name, ...(base ? { '@id': base + '/#site', url: base + '/' } : {}), inLanguage: 'en-IN' });
+  if (page.path !== '/' && base) {
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Hornbill Adventures', item: base + '/' },
+      { '@type': 'ListItem', position: 2, name: page.crumb || page.h1, item: base + page.path }] });
+  }
+  if (page.faq?.length) graph.push({ '@type': 'FAQPage', mainEntity: page.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+}
+
+export const faqList = (items, first = true) => `<div class="faq">${items.map(([q, a], i) => `
+      <details${i === 0 && first ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+    </div>`;
+
+export function shell(cfg, page, assets, base, pages) {
+  const t = tools(cfg);
+  const kn = page.lang === 'kn';
+  const url = base ? base + page.path : '';
+  const alt = page.alternates && base ? page.alternates.map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${base + p}">`).join('\n') : '';
+  const first = page.film?.poster || '000';
+  const book = page.wa || 'Hi Hornbill Adventures! I would like to book.';
+  return `<!DOCTYPE html>
+<html lang="${page.lang || 'en-IN'}" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(page.title)}</title>
+<meta name="description" content="${esc(page.description)}">
+<meta name="claude:search" content="${esc(page.description)}">
+${url ? `<link rel="canonical" href="${url}">` : ''}
+${alt}
+<meta name="robots" content="${page.noindex ? 'noindex' : 'index,follow,max-image-preview:large'}">
+<meta name="theme-color" content="#123a2b">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hornbill Adventures"><meta property="og:locale" content="${kn ? 'kn_IN' : 'en_IN'}">
+<meta property="og:title" content="${esc(page.og || page.title)}"><meta property="og:description" content="${esc(page.description)}">
+${url ? `<meta property="og:url" content="${url}">` : ''}<meta property="og:image" content="${base}/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The yard at Hornbill Adventures at dawn, with quad bikes in a row and misty Coorg hills behind">
+<meta name="twitter:card" content="summary_large_image">
+${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(cfg.googleSiteVerification)}">` : ''}
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/ride/l/${first}.webp" media="(min-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="preload" as="image" href="/ride/p/${first}.webp" media="(max-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="stylesheet" href="/${assets.css}">
+<script>document.documentElement.className='js'</script>
+<script src="/${assets.film}" defer></script>
+<script src="/${assets.app}" defer></script>
+<script type="application/ld+json">${jsonld(cfg, page, base)}</script>
+${cfg.cloudflareAnalyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.cloudflareAnalyticsToken)}"}'></script>` : ''}
+</head>
+<body class="${page.path === '/' ? 'home' : 'inner'}" data-wa="${esc(cfg.whatsapp)}">
+<a class="skip" href="#main">${kn ? 'ವಿಷಯಕ್ಕೆ ಹೋಗಿ' : 'Skip to the page'}</a>
+<div class="film" id="film" data-from="${page.film?.from ?? 0}" data-to="${page.film?.to ?? 168}" aria-hidden="true">
+  <picture><source media="(max-aspect-ratio: 9/10)" srcset="/ride/p/${first}.webp"><img src="/ride/l/${first}.webp" alt="" width="1280" height="720" fetchpriority="high"></picture>
+  <canvas></canvas>
+</div>
+
+<header class="top" id="top">
+  <a class="name" href="/" aria-label="Hornbill Adventures, home"><b>Hornbill</b> <span>Adventures</span></a>
+  <nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === page.path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+  <a class="call" href="${t.tel}" data-track="call">${esc(cfg.phone)}</a>
+  <a class="btn gold small" href="${page.path === '/' ? '#plan' : t.wa(book)}" ${page.path === '/' ? '' : 'target="_blank" rel="noopener" data-track="whatsapp"'}>${page.path === '/' ? 'Plan and book' : 'Book on WhatsApp'}</a>
+</header>
+
+<main id="main">
+${page.body}
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="name"><b>Hornbill</b> <span>Adventures</span></p>
+    <div class="cols4">
+      <div><h2>Games</h2><ul><li><a href="/quad-biking-coorg/">Quad biking in Coorg</a></li><li><a href="/paintball-coorg/">Paintball in Coorg</a></li><li><a href="/zip-line-coorg/">Zip line and ropes</a></li><li><a href="/archery-coorg/">Archery and air rifle</a></li></ul></div>
+      <div><h2>Your visit</h2><ul><li><a href="/#plan">Plan your day</a></li><li><a href="/#season">When to come</a></li><li><a href="/#ready">Before you come</a></li><li><a href="/things-to-do-near-kushalnagar/">Things to do near Kushalnagar</a></li><li><a href="/kn/" lang="kn" hreflang="kn">ಕನ್ನಡ</a></li></ul></div>
+      <div><h2>Find us</h2><address>${PARK.street}<br>${PARK.town}, Coorg<br>${PARK.region} ${PARK.pin}</address><p><a href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></p></div>
+      <div><h2>Book</h2><p><a href="${t.tel}" data-track="call">${esc(cfg.phone)}</a><br><a href="${t.wa(book)}" target="_blank" rel="noopener" data-track="whatsapp">WhatsApp the park</a></p><p>Open every day, 9 AM to 8 PM</p>${cfg.instagram ? `<p><a href="${esc(cfg.instagram)}" rel="noopener" target="_blank">Instagram</a></p>` : ''}</div>
+    </div>
+    <p class="fine">This site sets no cookies. The pictures are computer-made scenes of the games, drawn for this site.</p>
+  </div>
+</footer>
+
+<nav class="dock" aria-label="Book"><a class="btn gold" ${page.path === '/' ? 'href="#plan" id="dockbook"' : `href="${t.wa(book)}" target="_blank" rel="noopener" data-track="whatsapp"`}>${page.path === '/' ? 'Plan and book' : 'WhatsApp'}</a><a class="btn plain" href="${t.tel}" data-track="call">Call</a><a class="btn plain" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Map</a></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
+`;
+}
