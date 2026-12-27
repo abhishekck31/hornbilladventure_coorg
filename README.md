@@ -44,7 +44,7 @@ Update `rating` by hand from the Google Maps listing now and then, with the day 
 | Planner, map, weather buttons | `src/assets/app.js` |
 | Film frames, motion maps, hornbill | `public/ride/` |
 
-The film is a set of 169 pictures in two shapes, wide (`l`) and tall (`p`). `flow-*.bin` holds how each part of the picture moves from one frame to the next, so the player can draw the steps in between at the full speed of the screen. The hornbill, the mist and the rain are drawn live on top.
+The film is one camera flight of 169 steps in two shapes, wide (`l`) and tall (`p`). `lh` and `ph` hold the same pictures in full size, and one of them fades in whenever scrolling rests. Pictures are fetched only as the visitor gets near them. Odd steps may be missing from a folder's end: the build notes how far they go, and the player fills the gaps. `flow-*.bin` holds how each part of the picture moves from one frame to the next, so the player can draw the steps in between at the full speed of the screen. The hornbill, the mist and the rain are drawn live on top.
 
 Visitors who ask for reduced motion, or who have data saver on, get still pictures instead of the film. Without JavaScript the pages still read and link properly.
 

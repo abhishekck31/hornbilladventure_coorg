@@ -237,7 +237,7 @@ ${others(['quad', 'paintball', 'archery'])}`,
 
   const arFaq = [['I have never held a bow. Is that all right?', 'Yes. Ask the staff to show you how to stand, draw and let go before your first arrow.'], ['Can children try archery?', 'Tell the park their ages when you book. The staff will say whether they have a bow that suits.'], ['What is an air rifle?', 'It fires a small pellet with compressed air at a paper or metal target. You only ever point it down the lane.'], FAQ.rain, FAQ.book];
   const arch = inner({
-    path: '/archery-coorg/', crumb: 'Archery and air rifle', game: 'archery', film: { from: 84, to: 107 },
+    path: '/archery-coorg/', crumb: 'Archery and air rifle', game: 'archery', film: { from: 84, to: 106 },
     title: 'Archery and Air Rifle Shooting in Coorg | Hornbill Adventures',
     description: 'Try archery and air rifle shooting on a lane of your own near Kushalnagar, Coorg. Beginners welcome. Open every day, 9 AM to 8 PM. Ask the price and book on WhatsApp.',
     h1: 'Archery and air rifle in Coorg', lead: 'The quiet corner of the park. Two ways to find out who really has the best aim in the family.',

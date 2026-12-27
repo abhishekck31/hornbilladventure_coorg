@@ -25,9 +25,9 @@ const css = await readFile(join(root, 'src/assets/style.css'), 'utf8');
 const film = await readFile(join(root, 'src/assets/film.js'), 'utf8');
 const app = data + (await readFile(join(root, 'src/assets/app.js'), 'utf8'));
 const assets = { css: `assets/style.${hash(css)}.css`, film: `assets/film.${hash(film)}.js`, app: `assets/app.${hash(app)}.js` };
-// a film shape may hold every frame, or every second one with the player drawing the steps in between
-assets.step = {};
-for (const shape of ['l', 'p']) assets.step[shape] = (await readdir(join(root, 'public/ride', shape))).filter((f) => f.endsWith('.webp')).length > 100 ? 1 : 2;
+// even frames always exist; odd ones only as far as the picture is in full view, and the player draws the steps in between
+assets.odd = {};
+for (const shape of ['l', 'p']) assets.odd[shape] = Math.max(0, ...(await readdir(join(root, 'public/ride', shape))).map((f) => parseInt(f, 10)).filter((n) => n % 2));
 await mkdir(join(out, 'assets'), { recursive: true });
 await writeFile(join(out, assets.css), relative ? css.replace(/url\(\//g, 'url(../') : css);
 await writeFile(join(out, assets.film), film);

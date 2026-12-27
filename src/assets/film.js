@@ -6,7 +6,7 @@
   var box = document.getElementById("film"); if (!box) return;
   var doc = document.documentElement, ROOT = doc.dataset.root || "/", canvas = box.querySelector("canvas");
   var SEG = [22, 22, 22, 22, 20, 18, 14, 14, 14], CUM = [0]; SEG.forEach(function (n) { CUM.push(CUM[CUM.length - 1] + n); });
-  var N = CUM[CUM.length - 1] + 1, FROM = +box.dataset.from, TO = +box.dataset.to, STEP = 1, HOME = FROM === 0 && TO === N - 1;
+  var N = CUM[CUM.length - 1] + 1, FROM = +box.dataset.from, TO = +box.dataset.to, ODD = 0, HOME = FROM === 0 && TO === N - 1;
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)"), net = navigator.connection || {};
   var light = net.saveData || /2g/.test(net.effectiveType || ""), slow = net.effectiveType === "3g", still = calm.matches || light;
   var W = 0, H = 0, dpr = 1, set = "", cur = -1, want = 0, vel = 0, idleAt = 0, dirty = true, visible = true, t0 = performance.now(), now = 0, last = 0;
@@ -43,7 +43,7 @@
     // close frames first, but a thin row across the whole film early, so that a jump never lands on nothing
     var d = Math.abs(i - Math.round(cur < 0 ? want : cur)), ahead = (i - want) * (vel < 0 ? -1 : 1) >= 0 ? 1 : 1.7;
     // nothing far away is fetched before it is needed: a visitor who only reads the first view pays for the first view
-    if (i % STEP || (i % 16 && d > (moved ? (i % 8 ? 34 : 60) : 14))) return 1e5; if (i % 8 === 0) return d * 0.3; if (i % 4 === 0) return 8 + d * 0.7 * ahead; if (d < 12) return 3 + d * ahead * (i % 2 ? 1.4 : 1);
+    if ((i % 2 && i > ODD) || (i % 16 && d > (moved ? (i % 8 ? 34 : 60) : 14))) return 1e5; if (i % 8 === 0) return d * 0.3; if (i % 4 === 0) return 8 + d * 0.7 * ahead; if (d < 12) return 3 + d * ahead * (i % 2 ? 1.4 : 1);
     return (i % 2 === 0 ? 24 : slow ? 1e5 : 46) + d * 1.2 * ahead;
   }
   function pump() {
@@ -188,7 +188,7 @@
   function size() {
     W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 2 : 1.6); var k = Math.min(1, 1920 / (W * dpr)) * ease;
     canvas.width = Math.round(W * dpr * k); canvas.height = Math.round(H * dpr * k); var s = W / H < 0.9 ? "p" : "l";
-    if (s !== set) { set = s; STEP = +box.dataset["step" + s.toUpperCase()] || 1; gen++; bitmaps.forEach(function (b) { b && b.close && b.close(); }); blobs = []; state = []; bitmaps = []; fresh = []; flow = null; going = 0; decoding = 0; KEEP = s === "p" ? 22 : 26; hdWant = hdHave = -1; hdLess = false; painter && painter.reset(); shown = null; if (still) stills(); else { pump(); loadFlow(); } }
+    if (s !== set) { set = s; ODD = +box.dataset["odd" + s.toUpperCase()] || 0; gen++; bitmaps.forEach(function (b) { b && b.close && b.close(); }); blobs = []; state = []; bitmaps = []; fresh = []; flow = null; going = 0; decoding = 0; KEEP = s === "p" ? 22 : 26; hdWant = hdHave = -1; hdLess = false; painter && painter.reset(); shown = null; if (still) stills(); else { pump(); loadFlow(); } }
     measure(); aim(); dirty = true;
   }
   function stills() { (HOME ? CUM : [FROM, 2 * Math.round((FROM + TO) / 4), TO]).forEach(function (i) { if (!state[i]) get(i); }); }
@@ -213,12 +213,12 @@
     if (!still && covered && Math.abs(vel) < 0.6 && (skip = (skip + 1) % 4)) { last = ts - dt * 1000; requestAnimationFrame(tick); return; }
     if (still) { var best = null; for (var q = FROM; q <= TO; q++) if (state[q] >= 2 && state[q] !== 9 && (best === null || Math.abs(q - want) < Math.abs(best - want))) best = q; cur = best === null ? want : best; if (best !== null && state[best] === 2) decode(best); if (best !== null && state[best] === 4 && painter && painter.draw(best, best, 0, stopAt(best), { time: 3, px: 0, py: 0, hd: 0 })) show(); running = false; if (going || decoding) setTimeout(wake, 120); return; }
     // glide: a soft spring towards the scroll position, settling on a whole frame when the page rests
-    var target = want; if (ts - idleAt > 160 && Math.abs(want - cur) < 0.8 * STEP) target = clamp(Math.round(want / STEP) * STEP, FROM, TO);
+    var target = want; if (ts - idleAt > 160 && Math.abs(want - cur) < 1.6) target = clamp(Math.round(want / 2) * 2, FROM, TO); // full size pictures exist for every second frame
     var gap = target - cur, step = gap * (1 - Math.exp(-dt * (Math.abs(gap) > 30 ? 5 : 7.5))), max = 110 * dt; step = clamp(step, -max, max); if (Math.abs(gap) < 0.004) step = gap; cur += step; vel = mix(vel, step / Math.max(dt, 0.001), 0.18);
     ["mist", "rain", "sun"].forEach(function (k) { weather[k] += (goalW[k] - weather[k]) * (1 - Math.exp(-dt * 2.2)); if (Math.abs(goalW[k] - weather[k]) < 0.002) weather[k] = goalW[k]; });
     px += (gx - px) * Math.min(1, dt * 3); py += (gy - py) * Math.min(1, dt * 3);
     if (painter) { if (fresh.length) { var nx = fresh.shift(); if (state[nx] === 4) painter.put(nx); } else { painter.spare(KEEP + 4); if (painter.ready) painter.ready(); } }
-    if (cur === target && Math.abs(want - cur) < STEP) rest(cur, ts); hdMix = Math.min(1, hdMix + dt * 5);
+    if (cur === target && cur % 2 === 0 && Math.abs(want - cur) < 1.7) rest(cur, ts); hdMix = Math.min(1, hdMix + dt * 5);
     near(); if ((fps = (fps + 1) % 10) === 0) pump();
     var a = -1, b = -1, i; for (i = Math.floor(cur + 1e-4); i >= FROM && i > cur - 24; i--) if (state[i] === 4) { a = i; break; } for (i = Math.ceil(cur - 1e-4); i <= TO && i < cur + 24; i++) if (state[i] === 4) { b = i; break; }
     if (a < 0) a = b; if (b < 0) b = a;
