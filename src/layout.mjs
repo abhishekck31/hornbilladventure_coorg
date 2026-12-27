@@ -62,7 +62,7 @@ export function shell(cfg, page, assets, base, pages) {
   const kn = page.lang === 'kn';
   const url = base ? base + page.path : '';
   const alt = page.alternates && base ? page.alternates.map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${base + p}">`).join('\n') : '';
-  const first = page.film?.poster || '000';
+  const first = String(page.film?.from ?? 0).padStart(3, '0');
   const book = page.wa || 'Hi Hornbill Adventures! I would like to book.';
   return `<!DOCTYPE html>
 <html lang="${page.lang || 'en-IN'}" class="no-js">

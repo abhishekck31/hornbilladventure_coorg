@@ -11,7 +11,7 @@ export function pages(cfg) {
   const bars = [['5', r.five], ['4', r.four], ['3', r.three], ['2', r.two], ['1', r.one]];
 
   const home = {
-    path: '/', film: { from: 0, to: 168, poster: '000' },
+    path: '/', film: { from: 0, to: 168 },
     title: 'Quad Biking, Paintball and Zip Line in Coorg | Hornbill Adventures',
     og: 'Hornbill Adventures, Coorg',
     description: 'Quad biking from ₹500, paintball, a zip line, ropes, archery and air rifle shooting near Kushalnagar, Coorg. Open every day, 9 AM to 8 PM. Book on WhatsApp or call.',
@@ -176,7 +176,7 @@ ${p.sections}
   });
 
   const quad = inner({
-    path: '/quad-biking-coorg/', crumb: 'Quad biking', game: 'quad', film: { from: 8, to: 38, poster: '022' },
+    path: '/quad-biking-coorg/', crumb: 'Quad biking', game: 'quad', film: { from: 20, to: 44 },
     title: 'Quad Biking in Coorg, ₹500 for 1.3 km | Hornbill Adventures',
     description: 'Guided quad bike (ATV) rides on a red mud track near Kushalnagar, Coorg. ₹500 for a 1.3 km ride, with a guide on every ride. Open daily 9 AM to 8 PM. Book on WhatsApp.',
     h1: 'Quad biking in Coorg', lead: 'A 1.3 km ride on red mud between the coffee plants, with a guide alongside from start to finish.',
@@ -196,7 +196,7 @@ ${others(['paintball', 'zip', 'archery'])}`,
 
   const pbFaq = [['How many paintballs do we get?', 'The price of ₹500 covers 60 paintballs.'], ['How many people do we need?', 'You need two sides, so bring at least one friend. Bigger groups split into two teams. Tell the park your number on WhatsApp and ask what works best.'], ['Does paintball hurt?', 'You can feel a hit, a bit like a hard flick. The camo suit, vest and mask take most of it. Keep your mask on for the whole game.'], ['Will the paint wash out?', 'Paintball paint is made to wash off with water, but wear clothes you do not mind marking.'], FAQ.group, FAQ.rain];
   const paint = inner({
-    path: '/paintball-coorg/', crumb: 'Paintball', game: 'paintball', film: { from: 32, to: 58, poster: '044' },
+    path: '/paintball-coorg/', crumb: 'Paintball', game: 'paintball', film: { from: 40, to: 64 },
     title: 'Paintball in Coorg, ₹500 for 60 Balls | Hornbill Adventures',
     description: 'Paintball near Kushalnagar, Coorg: ₹500 for 60 paintballs on a netted field with tyre stacks, camo suits, vests and masks. For friends, families and office teams. Open daily.',
     h1: 'Paintball in Coorg', lead: 'Two sides, sixty paintballs each and a netted field with tyre stacks to hide behind.',
@@ -217,7 +217,7 @@ ${others(['quad', 'rope', 'rifle'])}`,
 
   const zipFaq = [['Is the zip line scary?', 'The start is the hardest part. After that you are sitting in a harness and the line does the work.'], ['Do the ropes need strength?', 'Balance matters more than strength. Go slowly, look ahead and use both hands.'], ['What should I wear?', 'Trousers or shorts you can sit in, closed shoes, and nothing loose around your neck.'], FAQ.age, FAQ.rain];
   const zip = inner({
-    path: '/zip-line-coorg/', crumb: 'Zip line and ropes', game: 'zip', film: { from: 54, to: 80, poster: '066' },
+    path: '/zip-line-coorg/', crumb: 'Zip line and ropes', game: 'zip', film: { from: 62, to: 86 },
     title: 'Zip Line and Rope Activities in Coorg | Hornbill Adventures',
     description: 'Glide between the trees on a zip line and test your balance on rope activities near Kushalnagar, Coorg. Open every day, 9 AM to 8 PM. Ask the price and book on WhatsApp.',
     h1: 'Zip line and ropes in Coorg', lead: 'One quick glide between the trees, then a slow walk on ropes. Do them in that order and your legs will tell you why.',
@@ -237,7 +237,7 @@ ${others(['quad', 'paintball', 'archery'])}`,
 
   const arFaq = [['I have never held a bow. Is that all right?', 'Yes. Ask the staff to show you how to stand, draw and let go before your first arrow.'], ['Can children try archery?', 'Tell the park their ages when you book. The staff will say whether they have a bow that suits.'], ['What is an air rifle?', 'It fires a small pellet with compressed air at a paper or metal target. You only ever point it down the lane.'], FAQ.rain, FAQ.book];
   const arch = inner({
-    path: '/archery-coorg/', crumb: 'Archery and air rifle', game: 'archery', film: { from: 76, to: 100, poster: '088' },
+    path: '/archery-coorg/', crumb: 'Archery and air rifle', game: 'archery', film: { from: 84, to: 107 },
     title: 'Archery and Air Rifle Shooting in Coorg | Hornbill Adventures',
     description: 'Try archery and air rifle shooting on a lane of your own near Kushalnagar, Coorg. Beginners welcome. Open every day, 9 AM to 8 PM. Ask the price and book on WhatsApp.',
     h1: 'Archery and air rifle in Coorg', lead: 'The quiet corner of the park. Two ways to find out who really has the best aim in the family.',
@@ -257,7 +257,7 @@ ${others(['zip', 'paintball', 'quad'])}`,
 
   const grFaq = [['How big can our group be?', 'Send your number on WhatsApp and ask. The park will tell you how many can play each game at once and how long your group will need.'], ['Can we ask for a group price?', 'Yes, ask when you message. Say how many you are and which games you want, so they can give you one total.'], ['What if some people do not want to play?', 'They can watch, take photos and try the quieter games. Archery and air rifle shooting suit people who would rather not get muddy.'], ['What happens if it rains?', FAQ.rain[1]], ['How early should we book?', 'As early as you can for a weekend or a holiday. Send the date first, even if your final number is not ready.']];
   const team = inner({
-    path: '/team-outing-coorg/', crumb: 'Team and college outings', film: { from: 40, to: 76, poster: '052' },
+    path: '/team-outing-coorg/', crumb: 'Team and college outings', film: { from: 42, to: 76 },
     title: 'Team Outing in Coorg: Games for Groups | Hornbill Adventures',
     description: 'Plan an office outing or college trip near Kushalnagar, Coorg: paintball, quad bikes, zip line, ropes, archery and air rifle. Send your group size on WhatsApp.',
     h1: 'Team and college outings in Coorg', lead: 'Six games in one place, with something for the loud ones and the quiet ones.',
@@ -279,7 +279,7 @@ ${others(['paintball', 'quad', 'zip'])}`,
 
   const nearFaq = [['How far is the park from Kushalnagar?', 'About 8 km from the bus station in a straight line. The road is a little longer.'], ['Is one day enough?', 'One day covers the elephants, the Golden Temple and an afternoon at the park. Stay a night in Kushalnagar if you also want Madikeri and the hills.'], ['When is the best season?', 'October to February is the coolest and driest. June to September is the greenest, with rain that can stop boats and some outdoor games.'], ['Where do buses stop?', 'KSRTC buses stop at Kushalnagar. From there, take an auto or a taxi to the park.']];
   const near = inner({
-    path: '/things-to-do-near-kushalnagar/', crumb: 'Around the park', film: { from: 88, to: 130, poster: '104' },
+    path: '/things-to-do-near-kushalnagar/', crumb: 'Around the park', film: { from: 104, to: 136 },
     title: 'Things to Do near Kushalnagar: a One-Day Plan | Hornbill Adventures',
     description: 'A practical one-day plan around Kushalnagar, Coorg: Dubare Elephant Camp in the morning, the Golden Temple, Nisargadhama island and an afternoon of quad biking and paintball.',
     h1: 'Things to do near Kushalnagar', lead: 'Elephants, a golden temple, an island in the Kaveri and an adventure park, all within about 10 km of each other.',
@@ -308,7 +308,7 @@ ${others(['quad', 'paintball', 'zip'])}`,
   const knFaq = [['ಕ್ವಾಡ್ ಬೈಕ್ ರೈಡ್‌ಗೆ ಗೈಡ್ ಬರ್ತಾರಾ?', 'ಹೌದು. ಪ್ರತಿ ರೈಡ್‌ಗೂ ಗೈಡ್ ಜೊತೆಗಿರ್ತಾರೆ. ವೇಗ ಮತ್ತು ದಾರಿ ಎರಡನ್ನೂ ಅವರೇ ನೋಡಿಕೊಳ್ತಾರೆ.'], ['ಮಳೆ ಬಂದ್ರೆ ಏನು?', 'ಸಣ್ಣ ಮಳೆ ಕೊಡಗಿನಲ್ಲಿ ಸಾಮಾನ್ಯ. ಜೋರು ಮಳೆ ಇದ್ರೆ ಕೆಲವು ಆಟಗಳು ನಿಲ್ಲಬಹುದು. ಬರೋ ಮುಂಚೆ ಒಂದು ಮೆಸೇಜ್ ಮಾಡಿ.'], ['ಎಷ್ಟು ಹೊತ್ತಿನವರೆಗೆ ತೆರೆದಿರುತ್ತೆ?', 'ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8 ರವರೆಗೆ.']];
   const knWa = 'ನಮಸ್ಕಾರ Hornbill Adventures! ನಾವು ಬರಬೇಕು ಅಂತಿದ್ದೀವಿ. ಯಾವ ಸಮಯ ಖಾಲಿ ಇದೆ?';
   const kannada = {
-    path: '/kn/', lang: 'kn', crumb: 'ಕನ್ನಡ', film: { from: 0, to: 44, poster: '000' }, h1: 'ಕೊಡಗಿನ ಕಾಫಿ ತೋಟದ ನಡುವೆ ಆಟ, ಸಾಹಸ', wa: knWa,
+    path: '/kn/', lang: 'kn', crumb: 'ಕನ್ನಡ', film: { from: 0, to: 44 }, h1: 'ಕೊಡಗಿನ ಕಾಫಿ ತೋಟದ ನಡುವೆ ಆಟ, ಸಾಹಸ', wa: knWa,
     title: 'ಹಾರ್ನ್‌ಬಿಲ್ ಅಡ್ವೆಂಚರ್ಸ್, ಕೊಡಗು | ಕ್ವಾಡ್ ಬೈಕ್, ಪೇಂಟ್‌ಬಾಲ್, ಜಿಪ್ ಲೈನ್ | ಕುಶಾಲನಗರ',
     description: 'ಕುಶಾಲನಗರದ ಹತ್ತಿರ ಕ್ವಾಡ್ ಬೈಕ್ (₹500), ಪೇಂಟ್‌ಬಾಲ್ (₹500), ಜಿಪ್ ಲೈನ್, ರೋಪ್ ಆಟಗಳು, ಬಿಲ್ಲುಗಾರಿಕೆ ಮತ್ತು ಏರ್ ರೈಫಲ್. ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8. ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ.',
     alternates: [['en-IN', '/'], ['kn', '/kn/'], ['x-default', '/']], faq: knFaq,
@@ -323,7 +323,7 @@ ${others(['quad', 'paintball', 'zip'])}`,
   };
 
   const lost = {
-    path: '/404.html', noindex: true, film: { from: 100, to: 108, poster: '108' }, title: 'Page not found | Hornbill Adventures, Coorg', description: 'This page has flown off. Go back to the park or message us on WhatsApp.', h1: 'This page has flown off',
+    path: '/404.html', noindex: true, film: { from: 108, to: 112 }, title: 'Page not found | Hornbill Adventures, Coorg', description: 'This page has flown off. Go back to the park or message us on WhatsApp.', h1: 'This page has flown off',
     body: `<section class="scene hero" data-u="0"><div class="intro"><h1>This page has flown off</h1><p class="lead">The games are all still here.</p><div class="btns"><a class="btn gold" href="/">Back to the park</a>${callBtn()}</div></div></section>`,
   };
   return [home, quad, paint, zip, arch, team, near, kannada, lost];
