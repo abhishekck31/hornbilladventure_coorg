@@ -101,6 +101,9 @@
   var PATH = { l: [[0.70, 0.25, 0.27], [0.76, 0.24, 0.24], [0.71, 0.20, 0.22], [0.62, 0.18, 0.21], [0.76, 0.19, 0.22], [0.66, 0.24, 0.25], [0.82, 0.22, 0.17], [0.16, 0.24, 0.16], [0.86, 0.26, 0.15], [0.70, 0.26, 0.28]],
     p: [[0.60, 0.475, 0.60], [0.52, 0.20, 0.52], [0.50, 0.21, 0.50], [0.36, 0.22, 0.48], [0.56, 0.17, 0.48], [0.50, 0.25, 0.54], [0.60, 0.20, 0.36], [0.40, 0.20, 0.34], [0.60, 0.20, 0.34], [0.52, 0.27, 0.60]] };
 
+  // on a wide, short screen the picture is cut above and below: by the river the sky matters more than the grass
+  function lift(u) { if (set !== "l") return 0.38; var ss = function (a, b) { var t = clamp((u - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }; return 0.66 - 0.56 * ss(4.4, 4.95) * (1 - ss(5.3, 6.3)); }
+
   /* ---- drawing with the graphics card ---- */
   var painter = null, live = false;
   function gpu() {
@@ -160,7 +163,7 @@
       draw: function (a, b, t, u, s) {
         var A = frame(a), B = b === a ? A : frame(b); if (!A || !B) return false; var on = b !== a && motion(a, b);
         gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); gl.useProgram(film.p); var U = film.u, sa = W / H, ia = A.w / A.h, cx = 1, cy = 1; if (sa > ia) cy = ia / sa; else cx = sa / ia;
-        gl.uniform4f(U.cover, cx * 0.985, cy * 0.985, (1 - cx * 0.985) * (set === "l" ? 0.60 : 0.5), (1 - cy * 0.985) * (set === "l" ? 0.66 : 0.38)); gl.uniform1f(U.t, t); gl.uniform1f(U.on, on ? 1 : 0); gl.uniform1f(U.time, s.time); gl.uniform1f(U.asp, sa); gl.uniform2f(U.ptr, s.px, s.py); gl.uniform3f(U.wx, weather.mist, weather.rain, weather.sun); gl.uniform3fv(U.sky, hue(SKY, u)); gl.uniform2f(U.hd, a === hdAt && hdTex ? s.hd : 0, b === hdAt && hdTex ? s.hd : 0);
+        gl.uniform4f(U.cover, cx * 0.985, cy * 0.985, (1 - cx * 0.985) * (set === "l" ? 0.60 : 0.5), (1 - cy * 0.985) * lift(u)); gl.uniform1f(U.t, t); gl.uniform1f(U.on, on ? 1 : 0); gl.uniform1f(U.time, s.time); gl.uniform1f(U.asp, sa); gl.uniform2f(U.ptr, s.px, s.py); gl.uniform3f(U.wx, weather.mist, weather.rain, weather.sun); gl.uniform3fv(U.sky, hue(SKY, u)); gl.uniform2f(U.hd, a === hdAt && hdTex ? s.hd : 0, b === hdAt && hdTex ? s.hd : 0);
         [[film.u.A, A.t], [film.u.B, B.t], [film.u.F, on ? flowTex : zero], [film.u.X, hdTex || zero]].forEach(function (x, i) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x[1]); gl.uniform1i(x[0], i); }); gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         if (s.bird && birdReady) { gl.useProgram(sprite.p); U = sprite.u; var q = s.bird; gl.bindTexture(gl.TEXTURE_2D, birdTex); gl.uniform1i(U.S, 0); gl.uniform4f(U.box, q.x, q.y, q.w, q.w * (480 / 512) * sa); gl.uniform1f(U.res, sa); gl.uniform2f(U.rot, Math.cos(q.r), Math.sin(q.r)); gl.uniform1f(U.flip, q.flip); gl.uniform2f(U.cell, q.f % 6, Math.floor(q.f / 6)); gl.uniform3fv(U.tint, hue(BIRD, u)); gl.uniform1f(U.al, q.a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
