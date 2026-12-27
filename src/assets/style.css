@@ -59,12 +59,12 @@ section{position:relative}
 .scene[id]{scroll-margin-top:-40vh;scroll-margin-top:-40svh}
 .scene.hero{min-height:calc(100vh - var(--toph));min-height:calc(100svh - var(--toph));margin-bottom:70vh;padding-top:clamp(20px,6vh,64px);scroll-margin-top:var(--toph)}
 /* mist behind the words, thinning out towards the park */
-.hero::before,.last::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-34vh;pointer-events:none;background:linear-gradient(90deg,rgba(240,241,235,.97),rgba(240,241,235,.95) 33%,rgba(240,241,235,0) 63%);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+.hero::before,.last::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-34vh;pointer-events:none;background:linear-gradient(90deg,rgba(240,241,235,.97),rgba(240,241,235,.95) 33%,rgba(240,241,235,0) 63%);-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
 .scene>.intro{position:relative}
 .inner .scene.hero{margin-bottom:16vh}
 .intro{max-width:min(48vw,690px)}
 .hero h1 span{display:block}
-.kn{font-weight:700;font-size:26px;line-height:1.3;color:var(--red);margin-bottom:6px}
+.kn{font-weight:700;font-size:28px;line-height:1.35;color:var(--red);margin-bottom:6px}
 .lead{font-size:20px;line-height:1.4;max-width:30em;margin-top:18px;font-weight:500}
 .intro .btns{margin-top:26px}
 .facts{margin-top:18px}

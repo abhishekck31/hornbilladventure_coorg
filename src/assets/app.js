@@ -70,7 +70,6 @@
     $$("[data-add]").forEach(function (b) { var on = state.games.indexOf(b.dataset.add) >= 0; b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "In your plan" : b.dataset.label; if (b.dataset.label === "Add") b.setAttribute("aria-label", (on ? "Remove " : "Add ") + act[b.dataset.add].name); });
     var p = picked();
     $$("[data-tally]").forEach(function (t) { t.textContent = p.length ? "In your plan: " + list(p.map(low)) + "." : "Nothing picked yet. You can choose your games below."; });
-    $("#dockbook").textContent = p.length ? "Book " + p.length + (p.length > 1 ? " games" : " game") : "Plan and book";
     message(); save();
   }
   function message() {
@@ -80,8 +79,15 @@
     $("#estnote").textContent = !p.length ? "Your message writes itself as you choose." : (known.length ? "That is " + list(known.map(low)) + (known.length > 1 ? " once each" : " once") + (state.people === 1 ? ", for one person. " : ", for all " + state.people + " of you. ") : "") + (ask.length ? a1 + (ask.length > 1 ? " prices come" : " price comes") + " in the reply." : "");
     var t = ["Hi Hornbill Adventures!" + (state.who.trim() ? " This is " + state.who.trim() + "." : ""), "We\u2019d like to come" + (state.date ? " on " + nice(state.date) : "") + (state.time ? ", in the " + state.time.split(",")[0].toLowerCase() : "") + ".", "People: " + state.people + (state.as ? " (" + state.as.toLowerCase() + ")" : ""), "Games: " + (p.length ? list(p.map(function (a) { return a.name; })) : "please suggest")];
     if (known.length) t.push("Website estimate: " + rupees(sum) + (ask.length ? " plus " + list(ask.map(low)) : "")); t.push("Is this time free?");
-    var m = t.join("\n"); $("#msg").textContent = m; $("#wa").href = "https://wa.me/" + P.wa + "?text=" + encodeURIComponent(m);
+    var m = t.join("\n"); $("#msg").textContent = m; $("#wa").href = "https://wa.me/" + P.wa + "?text=" + encodeURIComponent(m); dock();
   }
+  // on phones the bar at the bottom sends the message once the planner is on screen
+  var inPlan = false, dockb = $("#dockbook");
+  function dock() {
+    var n = picked().length; dockb.textContent = inPlan ? "Send on WhatsApp" : n ? "Book " + n + (n > 1 ? " games" : " game") : "Plan and book"; dockb.href = inPlan ? $("#wa").href : "#plan";
+    if (inPlan) { dockb.target = "_blank"; dockb.rel = "noopener"; dockb.dataset.track = "whatsapp"; } else { dockb.removeAttribute("target"); delete dockb.dataset.track; }
+  }
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inPlan = es[0].isIntersecting; dock(); }, { rootMargin: "-45% 0px -45% 0px" }).observe($("#plan"));
   $("#copy").addEventListener("click", function () { var ok = function () { toast("Message copied"); }, no = function () { toast("Copying is blocked here. Press and hold the message instead."); }; try { navigator.clipboard.writeText($("#msg").textContent).then(ok, no); } catch (e) { no(); } });
 
   /* ---------- seasons, opening hours ---------- */

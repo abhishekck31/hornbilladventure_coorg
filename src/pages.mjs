@@ -22,7 +22,7 @@ export function pages(cfg) {
   <div class="intro">
     <p class="kn" lang="kn">ಬನ್ನಿ, ಆಡೋಣ!</p>
     <h1><span>Ride, zip and play</span> <span>in Coorg&rsquo;s</span> <span>coffee country</span></h1>
-    <p class="lead">Quad bikes, paintball, a zip line and archery, near Kushalnagar beside the Kaveri.</p>
+    <p class="lead">Quad bikes, paintball, a zip line and archery, near the river town of Kushalnagar.</p>
     <div class="btns"><a class="btn gold" href="#plan">Plan and book</a><a class="btn plain" href="#prices">See prices</a></div>
     <p class="facts"><strong>${r.stars} on Google</strong> from ${r.total} reviews. Open every day, 9 AM to 8 PM.</p>
   </div>
@@ -60,7 +60,7 @@ export function pages(cfg) {
 </article></section>
 
 <section class="scene" id="s-river" data-u="5"><article class="sign">
-  <h2>The Kaveri is just past the trees</h2>
+  <h2>The river is just past the trees</h2>
   <p>The park stays open until 8 in the evening, so there is time for one more round.</p>
   <p class="tally" data-tally>Nothing picked yet. You can choose your games below.</p>
   <div class="btns"><a class="btn gold" href="#plan">Plan my day</a></div>
@@ -290,7 +290,7 @@ ${others(['quad', 'paintball', 'zip'])}`,
     description: 'ಕುಶಾಲನಗರದ ಹತ್ತಿರ ಕ್ವಾಡ್ ಬೈಕ್ (₹500), ಪೇಂಟ್‌ಬಾಲ್ (₹500), ಜಿಪ್ ಲೈನ್, ರೋಪ್ ಆಟಗಳು, ಬಿಲ್ಲುಗಾರಿಕೆ ಮತ್ತು ಏರ್ ರೈಫಲ್. ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8. ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ.',
     alternates: [['en-IN', '/'], ['kn', '/kn/'], ['x-default', '/']], faq: knFaq,
     body: `
-<section class="scene hero" data-u="0"><div class="intro"><h1>ಕೊಡಗಿನ ಕಾಫಿ ತೋಟದ ನಡುವೆ ಆಟ, ಸಾಹಸ</h1><p class="lead">ಕ್ವಾಡ್ ಬೈಕ್, ಪೇಂಟ್‌ಬಾಲ್, ಜಿಪ್ ಲೈನ್ ಮತ್ತು ಬಿಲ್ಲುಗಾರಿಕೆ. ಕುಶಾಲನಗರದ ಹತ್ತಿರ, ಕಾವೇರಿಯ ಪಕ್ಕದಲ್ಲಿ.</p>
+<section class="scene hero" data-u="0"><div class="intro"><h1>ಕೊಡಗಿನ ಕಾಫಿ ತೋಟದ ನಡುವೆ ಆಟ, ಸಾಹಸ</h1><p class="lead">ಕ್ವಾಡ್ ಬೈಕ್, ಪೇಂಟ್‌ಬಾಲ್, ಜಿಪ್ ಲೈನ್ ಮತ್ತು ಬಿಲ್ಲುಗಾರಿಕೆ. ಕುಶಾಲನಗರದ ಹತ್ತಿರ, ನದಿಯ ಪಕ್ಕದಲ್ಲಿ.</p>
   <div class="btns">${waBtn('ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ', knWa)}${callBtn('ಕರೆ ಮಾಡಿ')}</div><p class="facts"><strong>Google ನಲ್ಲಿ ${r.stars}</strong>, ${r.total} ವಿಮರ್ಶೆಗಳು. ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8.</p></div></section>
 <section class="panel prices" data-u=".3,.8"><div class="head"><h2>ಆಟಗಳು ಮತ್ತು ಬೆಲೆ</h2></div><ul class="board kn-board">${GAMES.map((g) => `
   <li>${pic(g.img, g.kn)}<div><h3>${g.kn}</h3><p>${{ quad: 'ಕೆಂಪು ಮಣ್ಣಿನ ದಾರಿಯಲ್ಲಿ 1.3 ಕಿ.ಮೀ ರೈಡ್. ಗೈಡ್ ಜೊತೆಗಿರ್ತಾರೆ.', paintball: 'ಎರಡು ತಂಡ, 60 ಪೇಂಟ್‌ಬಾಲ್. ಕ್ಯಾಮೊ ಸೂಟ್, ವೆಸ್ಟ್ ಮತ್ತು ಮಾಸ್ಕ್ ಕೊಡ್ತಾರೆ.', zip: 'ಮರಗಳ ನಡುವೆ ಹಾರಿ ಹೋಗೋ ಅನುಭವ.', rope: 'ನಿಧಾನವಾಗಿ ಹೆಜ್ಜೆ ಇಡಿ, ಬ್ಯಾಲೆನ್ಸ್ ಕಾಪಾಡಿ.', archery: 'ನಿಮ್ಮದೇ ಲೇನ್, ಬಿಲ್ಲು ಮತ್ತು ಬಾಣ.', rifle: 'ಸಣ್ಣ ಗುರಿ, ಸ್ಥಿರವಾದ ಕೈ.' }[g.id]}</p></div>${t.price(g.id).price ? `<p class="price"><b>${rupees(t.price(g.id).price)}</b></p>` : '<p class="price"><span class="ask">ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕೇಳಿ</span></p>'}</li>`).join('')}</ul></section>

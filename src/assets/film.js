@@ -195,7 +195,7 @@
     if (a >= 0 && painter) {
       var u = stopAt(cur), t = b === a ? 0 : (cur - a) / (b - a), time = (ts - t0) / 1000; enter = Math.min(1, enter + dt / 2.6);
       var P = PATH[set], n = Math.min(Math.floor(u), 8), k = u - n; k = k * k * (3 - 2 * k); var e = 1 - Math.pow(1 - enter, 3), beat = clamp(1 + Math.abs(vel) * 0.028, 1, 2.1), glide = Math.sin(time * 0.33) > 0.72 && Math.abs(vel) < 2;
-      if (glide && Math.abs((phase % 24) - 20.5) < 0.8) beat = 0; phase += dt * 27 * beat; flip = clamp(flip + (vel < -6 ? dt * 5 : vel > 2 ? -dt * 5 : 0), 0, 1); var arc = Math.sin(k * Math.PI);
+      if (glide && Math.abs((phase % 24) - 15.6) < 0.6) beat = 0; phase += dt * 27 * beat; flip = clamp(flip + (vel < -6 ? dt * 5 : vel > 2 ? -dt * 5 : 0), 0, 1); var arc = Math.sin(k * Math.PI);
       var bird = { x: mix(P[n][0], P[n + 1][0], k) + 0.012 * Math.sin(time * 0.5) - (1 - e) * 0.85, y: mix(P[n][1], P[n + 1][1], k) + 0.010 * Math.sin(time * 0.9) + arc * 0.035 + (1 - e) * 0.16, w: mix(P[n][2], P[n + 1][2], k) * (1 - 0.12 * arc), r: -0.05 + clamp(vel * 0.004, -0.10, 0.10) + 0.03 * Math.sin(time * 0.7) - (1 - e) * 0.18, flip: flip > 0.5 ? 1 : 0, f: Math.floor(phase) % 24, a: 1 };
       if (set === "l") bird.w *= Math.min(1, 1.85 / (W / H)); bird.y = Math.max(bird.y, 70 / H + bird.w * W / H * 0.40); bird.w *= 0.35 + 0.65 * Math.abs(1 - 2 * flip); if (flip > 0.5) bird.r = -bird.r;
       if (painter.draw(a, b, clamp(t, 0, 1), u, { time: time, px: px, py: py, bird: bird })) show();
