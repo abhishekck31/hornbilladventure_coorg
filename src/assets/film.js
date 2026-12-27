@@ -36,11 +36,12 @@
   function stopAt(f) { var i = 0; while (i < SEG.length - 1 && CUM[i + 1] <= f) i++; return i + (f - CUM[i]) / SEG[i]; }
 
   /* ---- frames: fetched in order of need, decoded off the main thread ---- */
-  var blobs = [], state = [], bitmaps = [], going = 0, gen = 0;
+  var blobs = [], state = [], bitmaps = [], going = 0, gen = 0, moved = false;
   function want4(i) {
     // close frames first, but a thin row across the whole film early, so that a jump never lands on nothing
     var d = Math.abs(i - Math.round(cur < 0 ? want : cur)), ahead = (i - want) * (vel < 0 ? -1 : 1) >= 0 ? 1 : 1.7;
-    if (i % STEP) return 1e5; if (i % 8 === 0) return d * 0.3; if (i % 4 === 0) return 8 + d * 0.7 * ahead; if (d < 12) return 3 + d * ahead * (i % 2 ? 1.4 : 1);
+    // nothing far away is fetched before it is needed: a visitor who only reads the first view pays for the first view
+    if (i % STEP || (i % 16 && d > (moved ? (i % 8 ? 34 : 60) : 14))) return 1e5; if (i % 8 === 0) return d * 0.3; if (i % 4 === 0) return 8 + d * 0.7 * ahead; if (d < 12) return 3 + d * ahead * (i % 2 ? 1.4 : 1);
     return (i % 2 === 0 ? 24 : slow ? 1e5 : 46) + d * 1.2 * ahead;
   }
   function pump() {
@@ -184,6 +185,7 @@
   function stills() { (HOME ? CUM : [FROM, 2 * Math.round((FROM + TO) / 4), TO]).forEach(function (i) { if (!state[i]) get(i); }); }
   function aim() {
     covered = panels.some(function (p) { var r = p.getBoundingClientRect(); return r.top < 70 && r.bottom > window.innerHeight - 10; });
+    if (window.scrollY > 40) moved = true;
     var w = clamp(toFrame(toU(window.scrollY)), FROM, TO); if (Math.abs(w - want) > 0.001) { want = w; idleAt = performance.now(); } if (cur < 0) cur = want;
     var u = HOME ? stopAt(want) : 1; doc.classList.toggle("riding", HOME && u > 0.5 && u < 5.35);
     if (HOME) { var at = Math.round(u) - 1; rail.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); }); }
