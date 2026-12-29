@@ -19,6 +19,16 @@ const NAV = [
   ['/#reach', 'Getting here'],
 ];
 
+// Filled icons from Phosphor (MIT, see NOTICE.md). The words beside each one name it, so screen readers skip the drawing.
+const ICONS = {
+  pin: 'M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z',
+  phone: 'M231.88,175.08A56.26,56.26,0,0,1,176,224C96.6,224,32,159.4,32,80A56.26,56.26,0,0,1,80.92,24.12a16,16,0,0,1,16.62,9.52l21.12,47.15,0,.12A16,16,0,0,1,117.39,96c-.18.27-.37.52-.57.77L96,121.45c7.49,15.22,23.41,31,38.83,38.51l24.34-20.71a8.12,8.12,0,0,1,.75-.56,16,16,0,0,1,15.17-1.4l.13.06,47.11,21.11A16,16,0,0,1,231.88,175.08Z',
+  whatsapp: 'M152.58,145.23l23,11.48A24,24,0,0,1,152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-40,24a8,8,0,0,0-4.42-7.16l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88A40,40,0,0,0,192,152Z',
+  instagram: 'M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z',
+  clock: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z',
+};
+const icon = (name) => `<svg class="ico" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="${ICONS[name]}"/></svg>`;
+
 function business(cfg, base) {
   const t = tools(cfg), amounts = GAMES.map((g) => t.price(g.id).price).filter(Boolean);
   const offers = GAMES.filter((g) => t.price(g.id).price).map((g) => ({
@@ -120,11 +130,16 @@ ${page.body}
   <div class="wrap">
     <p class="name"><b>Hornbill</b> <span>Adventure Coorg</span></p>
     <div class="cols4 five">
+      <div class="reach-us"><h2>Find us and book</h2><ul>
+        <li><a href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">${icon('pin')}<address><span class="sr">Open in Google Maps: </span>${PARK.street},<br>${PARK.town}, Coorg, ${PARK.region}&nbsp;${PARK.pin}</address></a></li>
+        <li><a href="${t.tel}" data-track="call">${icon('phone')}<span>${esc(cfg.phone)}</span></a></li>
+        <li><a href="${t.wa(book)}" target="_blank" rel="noopener" data-track="whatsapp">${icon('whatsapp')}<span>WhatsApp the park</span></a></li>
+        ${cfg.instagram ? `<li><a href="${esc(cfg.instagram)}" target="_blank" rel="noopener" data-track="instagram">${icon('instagram')}<span><span class="sr">Instagram: </span>@${esc(cfg.instagram.replace(/\/+$/, '').split('/').pop())}</span></a></li>` : ''}
+        <li><p>${icon('clock')}<span>Open every day, 9 AM to 8 PM</span></p></li>
+      </ul></div>
       <div><h2>Games</h2><ul><li><a href="/quad-biking-coorg/">Quad biking in Coorg</a></li><li><a href="/mud-kart-coorg/">Mud kart in Coorg</a></li><li><a href="/paintball-coorg/">Paintball in Coorg</a></li><li><a href="/archery-coorg/">Archery and air rifle</a></li><li><a href="/team-outing-coorg/">Team and college outings</a></li></ul></div>
       <div><h2>Your visit</h2><ul><li><a href="/#plan">Plan your day</a></li><li><a href="/#season">When to come</a></li><li><a href="/#ready">Before you come</a></li><li><a href="/things-to-do-near-kushalnagar/">Things to do near Kushalnagar</a></li><li><a href="/kn/" lang="kn" hreflang="kn">ಕನ್ನಡ</a></li></ul></div>
       <div><h2>Guides</h2><ul>${pages.filter((p) => p.footer).map((p) => `<li><a href="${p.path}"${p.lang ? ` lang="${p.lang}" hreflang="${p.lang}"` : ''}>${esc(p.footer)}</a></li>`).join('')}</ul></div>
-      <div><h2>Find us</h2><address>${PARK.street}<br>${PARK.town}, Coorg<br>${PARK.region} ${PARK.pin}</address><p><a href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></p></div>
-      <div><h2>Book</h2><p><a href="${t.tel}" data-track="call">${esc(cfg.phone)}</a><br><a href="${t.wa(book)}" target="_blank" rel="noopener" data-track="whatsapp">WhatsApp the park</a></p><p>Open every day, 9 AM to 8 PM</p>${cfg.instagram ? `<p><a href="${esc(cfg.instagram)}" rel="noopener" target="_blank">Instagram</a></p>` : ''}</div>
     </div>
     <p class="fine">This site sets no cookies. The pictures are computer-made scenes of the games, drawn for this site.</p>
   </div>
