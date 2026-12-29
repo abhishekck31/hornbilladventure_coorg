@@ -87,7 +87,7 @@ ${alt}
 ${url ? `<meta property="og:url" content="${url}">` : ''}<meta property="og:image" content="${base}/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The yard at Hornbill Adventure Coorg at dawn, with quad bikes in a row and misty Coorg hills behind">
 <meta name="twitter:card" content="summary_large_image">
 ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(cfg.googleSiteVerification)}">` : ''}
-<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/favicon.ico?v=063100" sizes="48x48"><link rel="icon" href="/favicon.svg?v=063100" type="image/svg+xml" sizes="any"><link rel="icon" href="/favicon.png?v=063100" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=063100"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="/ride/l/${first}.webp" media="(min-aspect-ratio: 9/10)" fetchpriority="high">
 <link rel="preload" as="image" href="/ride/p/${first}.webp" media="(max-aspect-ratio: 9/10)" fetchpriority="high">
