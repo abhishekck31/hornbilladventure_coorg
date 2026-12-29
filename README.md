@@ -41,7 +41,11 @@ Update `rating` by hand from the Google Maps listing now and then, with the day 
 2. **Cloudflare:** connect this repository, set the build command to `node build.mjs`, and deploy with `npx wrangler deploy`. `wrangler.jsonc` is ready, and the site stays inside the free plan's limits.
    **Your own server:** run the build and copy `dist/` to the web root. Serve `404.html` for missing pages, and turn on gzip or Brotli. `dist/_headers` lists the caching that works well.
 3. Add the site in Google Search Console, put its code in `googleSiteVerification`, build again and submit `sitemap.xml`.
-4. Optional: put a Cloudflare Web Analytics token in `cloudflareAnalyticsToken`. It counts visits without cookies.
+4. In Cloudflare, open the Worker, then **Settings > Variables and Secrets**, and add a secret named `STATS_CODE` with a long code of your own. It opens the numbers at `/numbers/`.
+
+## Visits and taps
+
+`worker/index.js` counts page visits and taps on WhatsApp, Call and Map by page, day and kind of source (Google, Instagram, direct and so on). It sets no cookie and keeps no address, device or name. `/numbers/` shows the last 28 days to anyone who has the `STATS_CODE` code. The numbers live in one Durable Object on the free plan, and a day's count is dropped after about 13 months. Only the live address counts: the GitHub Pages copy and local builds send nothing.
 
 ## The temporary copy on GitHub Pages
 
@@ -64,6 +68,7 @@ To move to Vercel or Cloudflare later:
 | Look | `src/assets/style.css` |
 | The film behind the page | `src/assets/film.js` |
 | Planner, map, weather buttons | `src/assets/app.js` |
+| Visit counter | `worker/index.js` |
 | Film frames, motion maps, hornbill | `public/ride/` |
 
 The film is one camera flight of 169 steps in two shapes, wide (`l`) and tall (`p`). `lh` and `ph` hold the same pictures in full size, and one of them fades in whenever scrolling rests. Pictures are fetched only as the visitor gets near them. Odd steps may be missing from a folder's end: the build notes how far they go, and the player fills the gaps. `flow-*.bin` holds how each part of the picture moves from one frame to the next, so the player can draw the steps in between at the full speed of the screen. The hornbill, the mist and the rain are drawn live on top.

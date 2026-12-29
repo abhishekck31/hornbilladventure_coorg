@@ -5,3 +5,4 @@ node_modules/
 dist/
 dist-preview/
 dist-pages/
+.dev.vars

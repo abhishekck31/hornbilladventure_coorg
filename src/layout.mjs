@@ -141,7 +141,7 @@ ${page.body}
       <div><h2>Your visit</h2><ul><li><a href="/#plan">Plan your day</a></li><li><a href="/#season">When to come</a></li><li><a href="/#ready">Before you come</a></li><li><a href="/things-to-do-near-kushalnagar/">Things to do near Kushalnagar</a></li><li><a href="/kn/" lang="kn" hreflang="kn">ಕನ್ನಡ</a></li></ul></div>
       <div><h2>Guides</h2><ul>${pages.filter((p) => p.footer).map((p) => `<li><a href="${p.path}"${p.lang ? ` lang="${p.lang}" hreflang="${p.lang}"` : ''}>${esc(p.footer)}</a></li>`).join('')}</ul></div>
     </div>
-    <p class="fine">This site sets no cookies. The pictures are computer-made scenes of the games, drawn for this site.</p>
+    <p class="fine">This site sets no cookies. It counts page visits and taps on the booking buttons, never who you are. The pictures are computer-made scenes of the games, drawn for this site.</p>
   </div>
 </footer>
 

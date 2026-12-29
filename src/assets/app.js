@@ -7,11 +7,13 @@
   var tt, toastEl = $("#toast");
   function toast(t) { toastEl.textContent = t; toastEl.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { toastEl.classList.remove("on"); }, 3000); }
 
-  // count bookings with whatever analytics the site has; nothing is sent when there is none
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest("[data-track]"); if (!a) return; var n = "book_" + a.dataset.track;
-    if (window.gtag) window.gtag("event", n, { page: location.pathname }); if (window.plausible) window.plausible(n);
-  });
+  // count this page and the booking taps on our own site only: no cookie, nothing about the visitor (worker/index.js)
+  function count(kind) {
+    if (!P.home || location.origin.replace("//www.", "//") !== P.home || !navigator.sendBeacon) return;
+    navigator.sendBeacon("/count", JSON.stringify({ kind: kind, page: location.pathname, from: kind === "view" ? document.referrer : "" }));
+  }
+  count("view");
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-track]"); if (a) count(a.dataset.track); });
 
   /* ---------- Dubare: what today usually means, by the clock in India ---------- */
   $$("[data-dubare]").forEach(function (box) {

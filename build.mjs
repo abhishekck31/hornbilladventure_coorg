@@ -24,7 +24,7 @@ await mkdir(out, { recursive: true });
 await cp(join(root, 'public'), out, { recursive: true });
 
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
-const data = `window.PARK=${JSON.stringify({ wa: cfg.whatsapp, games: GAMES.map((g) => ({ id: g.id, name: g.name, ...cfg.prices[g.id] })), places: PLACES })};\n`;
+const data = `window.PARK=${JSON.stringify({ home: base, wa: cfg.whatsapp, games: GAMES.map((g) => ({ id: g.id, name: g.name, ...cfg.prices[g.id] })), places: PLACES })};\n`;
 const css = await readFile(join(root, 'src/assets/style.css'), 'utf8');
 const film = await readFile(join(root, 'src/assets/film.js'), 'utf8');
 const app = data + (await readFile(join(root, 'src/assets/app.js'), 'utf8'));

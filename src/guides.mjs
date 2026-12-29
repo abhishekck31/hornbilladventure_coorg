@@ -89,7 +89,7 @@ ${p.sections}
 
   /* ---------------- 1. Dubare: hours, fee and rules ---------------- */
   guide({
-    path: '/dubare-elephant-camp-timings/', crumb: 'Dubare timings', film: { from: 124, to: 134 }, footer: 'Dubare timings and rules', updated: RECHECKED, short: 'Hours, entry fee and what changed in 2026.',
+    path: '/dubare-elephant-camp-timings/', crumb: 'Dubare timings', film: { from: 124, to: 134 }, footer: 'Dubare timings and entry fee', updated: RECHECKED, short: 'Hours, entry fee and what changed in 2026.',
     title: 'Dubare Elephant Camp Timings and Entry Fee (2026-27)',
     description: 'Is Dubare Elephant Camp open today? Timings are 9:30 to 11:30 AM and 4 to 5:30 PM, usually closed on Tuesday. Entry fee about ₹200 to ₹230 with the boat. Rules since 2026.',
     h1: 'Dubare Elephant Camp timings and entry fee', lead: '9:30 to 11:30 AM and 4 to 5:30 PM, usually closed on Tuesday. About ₹200 on working days and ₹230 on holidays, boat included.',
