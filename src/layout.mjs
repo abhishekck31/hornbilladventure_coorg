@@ -16,6 +16,7 @@ const NAV = [
   ['/#prices', 'Games and prices'],
   ['/#plan', 'Plan your day'],
   ['/things-to-do-near-kushalnagar/', 'Around the park'],
+  ['/coorg-guides/', 'Trip guides'],
   ['/#reach', 'Getting here'],
 ];
 

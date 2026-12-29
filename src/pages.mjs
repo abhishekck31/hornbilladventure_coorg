@@ -143,6 +143,12 @@ export function pages(cfg) {
   </div>
 </section>
 
+<section class="panel trips" id="trips">
+  <div class="head"><h2>Planning the whole trip?</h2><p>Written from the Kushalnagar side, with hours and fees we checked.</p></div>
+  <ul class="links">${[['/places-to-visit-on-the-way-bangalore-to-coorg/', 'On the way from Bangalore', 'Twelve stops in driving order, with km, fees and closing days.'], ['/bangalore-to-coorg-2-day-itinerary/', 'Two days from Bangalore', 'The plan hour by hour, and what it costs.'], ['/mysore-to-coorg-one-day-trip/', 'One day from Mysore', 'Out at 6:30 AM, home by seven.'], ['/dubare-elephant-camp-timings/', 'Dubare elephants', 'Timings, entry fee and the rules since 2026.']].map(([p, a, b]) => `<li><a href="${p}"><b>${a}</b><span>${b}</span></a></li>`).join('')}</ul>
+  <p class="fine"><a href="/coorg-guides/">All the trip guides</a></p>
+</section>
+
 <section class="panel reach" id="reach" data-u="8.4,8.6">
   <div class="cols">
     <div>
@@ -155,7 +161,7 @@ export function pages(cfg) {
   </div>
   <div class="way">
     <div><h3>Find us</h3><address>Hornbill Adventure Coorg<br>${PARK.street}<br>${PARK.town}, ${PARK.region} ${PARK.pin}</address><p>Google plus code ${PARK.pluscode}</p><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></div>
-    <div><h3>Coming from</h3><ul><li><b>Mysuru</b> about 90 km to Kushalnagar</li><li><b>Bengaluru</b> about 225 km to Kushalnagar</li><li><b>Madikeri</b> about 30 km to Kushalnagar</li></ul><p>KSRTC buses stop at Kushalnagar. The nearest big railway station is Mysuru.</p></div>
+    <div><h3>Coming from</h3><ul><li><b><a href="/mysore-to-coorg-one-day-trip/">Mysuru</a></b> about 90 km to Kushalnagar</li><li><b><a href="/places-to-visit-on-the-way-bangalore-to-coorg/">Bengaluru</a></b> about 225 km to Kushalnagar</li><li><b>Madikeri</b> about 30 km to Kushalnagar</li></ul><p>KSRTC buses stop at Kushalnagar. The nearest big railway station is Mysuru.</p></div>
     <div><h3>Open</h3><p class="hours">9 AM to 8 PM<br>All seven days</p><p id="now"></p></div>
   </div>
 </section>
@@ -167,7 +173,7 @@ export function pages(cfg) {
 
   /* ---- one page per game: its own facts, its own part of the film ---- */
   const facts = (rows) => `<dl class="facts-list">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-  const others = (ids) => `<section class="panel others"><div class="head"><h2>Put it together with</h2><p>Most groups play two or three games in one visit.</p></div><ul class="cards">${ids.map((id) => `<li><a href="${G[id].page}">${pic(G[id].img, G[id].alt)}<b>${G[id].name}</b><span>${t.cost(id)}</span></a></li>`).join('')}</ul></section>`;
+  const others = (ids) => `<section class="panel others"><div class="head"><h2>Put it together with</h2><p>Most groups play two or three games in one visit.</p></div><ul class="cards">${ids.map((id) => `<li><a href="${G[id].page}">${pic(G[id].img, G[id].alt)}<b>${G[id].name}</b><span>${t.cost(id)}</span></a></li>`).join('')}</ul><p class="fine">Still planning? See the <a href="/bangalore-to-coorg-2-day-itinerary/">2-day trip from Bangalore</a>, the <a href="/mysore-to-coorg-one-day-trip/">day trip from Mysore</a>, a <a href="/things-to-do-in-coorg-with-friends/">day out with friends</a> or <a href="/adventure-park-in-coorg/">every ticket price in one list</a>.</p></section>`;
   const inner = (p) => ({
     ...p,
     body: `

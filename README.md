@@ -1,6 +1,6 @@
 # Hornbill Adventure Coorg
 
-The website of Hornbill Adventure Coorg, an adventure park near Kushalnagar in Coorg. It is a fast, static site: one film-like ride through the park that follows the scroll, a planner that writes the booking message, a page for each game, and 22 guide pages for people planning a trip to Coorg. Bookings go to WhatsApp or a phone call.
+The website of Hornbill Adventure Coorg, an adventure park near Kushalnagar in Coorg. It is a fast, static site: one film-like ride through the park that follows the scroll, a planner that writes the booking message, a page for each game, and 24 guide pages for people planning a trip to Coorg. Bookings go to WhatsApp or a phone call.
 
 ## Build
 
