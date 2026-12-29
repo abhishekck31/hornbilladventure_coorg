@@ -66,7 +66,7 @@ if (!relative && !forPages) {
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=2592000
 /ride/*
   Cache-Control: public, max-age=2592000
 /img/*

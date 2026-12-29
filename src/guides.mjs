@@ -347,18 +347,18 @@ ${park('The two hours in the middle', [`Tell us you are coming from Dubare and w
     h1: 'Places to visit on the way from Bangalore to Coorg', lead: 'Breakfast, one sight and the Golden Temple. That is what fits into the drive and still leaves you an afternoon in Coorg.',
     wa: 'Hi Hornbill Adventure Coorg! We are driving in from Bengaluru and would like to stop and play in the afternoon. Is there a time free on: ', endline: 'You have sat long enough',
     sections: `
-${panel(`${head('Every stop, in driving order', 'Along the Mysuru road, NH 275. Distances are from the centre of Bengaluru, to the nearest few km.')}${table(['Stop', 'From Bengaluru', 'Keep', 'Entry for an adult', 'Hours and closing day'], [
-      ['Bidadi', `${WAY.bidadi} km`, '30 minutes', 'Thatte idli', 'From early morning'],
+${panel(`${head('Every stop, in driving order', 'Along the Mysuru road, NH 275. Distances are from the centre of Bengaluru, to the nearest few km.')}${table(['Stop', 'From Bengaluru', 'Time to keep', 'Entry for an adult', 'Hours and closing day'], [
+      ['Bidadi', `${WAY.bidadi} km`, '30 minutes', 'Free. Stop for thatte idli', 'From early morning'],
       ['Janapada Loka, Ramanagara', `${WAY.janapada} km`, '1 to 2 hours', '₹50', '9:30 AM to 5 PM. Closed on Tuesday'],
-      ['Channapatna', `${WAY.channapatna} km`, '30 minutes', 'Wooden toys', 'Shop hours'],
-      ['Maddur', `${WAY.maddur} km`, '30 minutes', 'Maddur vada', 'From early morning'],
+      ['Channapatna', `${WAY.channapatna} km`, '30 minutes', 'Free. Stop for wooden toys', 'Daytime'],
+      ['Maddur', `${WAY.maddur} km`, '30 minutes', 'Free. Stop for Maddur vada', 'From early morning'],
       ['Srirangapatna temple', `${WAY.srirangapatna} km`, '45 minutes', 'Free', 'About 7 AM to 1:30 PM and 4 to 8:30 PM'],
       ['Daria Daulat, Tipu&rsquo;s summer palace', `${WAY.srirangapatna} km`, '45 minutes', 'About ₹25', '8:30 AM to 5:30 PM. Closed on Friday'],
       ['Ranganathittu birds', `${WAY.ranganathittu} km`, '1 to 1.5 hours', '₹80, and ₹120 for the boat', 'Until about 5:30 PM. Mornings are best'],
       ['Mysore Palace', `${WAY.mysuru} km`, '1.5 to 2 hours', '₹120', '10 AM to 5:30 PM, last entry at 5'],
-      ['Hunsur', `${WAY.hunsur} km`, 'Tea', 'Fuel and food', 'Daytime'],
+      ['Hunsur', `${WAY.hunsur} km`, '20 minutes', 'Free. Stop for tea', 'Daytime'],
       ['<a href="/golden-temple-coorg/">Golden Temple, Bylakuppe</a>', `${golden} km`, '1 to 1.5 hours', 'Free', '9 AM to 6 PM is safe'],
-      ['Kushalnagar, the first town in Coorg', `${road('bengaluru', 'kushalnagar')} km`, 'Lunch', '', 'All day'],
+      ['Kushalnagar, the first town in Coorg', `${road('bengaluru', 'kushalnagar')} km`, '45 minutes', 'Free. Stop for lunch', 'All day'],
       ['<a href="/">Hornbill Adventure Coorg</a>', `${road('kushalnagar', 'park')} km further`, '1 to 3 hours', 'Pay per game', '9 AM to 8 PM, every day']], 'wide')}`, '.1,.45')}
 ${panel(two(`<h2>Pick one, not five</h2><p>The drive to Kushalnagar takes about five hours with breakfast. Each big stop adds one to two hours, so one before Mysuru and the Golden Temple after it is a full morning.</p><h3 class="gap">With children</h3><p>Ranganathittu. The boat goes close to the birds and the crocodiles, and nobody has to walk far.</p><h3 class="gap">For history</h3><p>Srirangapatna. The temple and Daria Daulat are a few minutes apart.</p><h3 class="gap">If you have never seen it</h3><p>Mysore Palace. It opens at 10, so leave Bengaluru at about 6:30 AM and expect to reach Coorg by mid-afternoon.</p>`,
     `<h2>The expressway skips the good food</h2><p>The fast road passes around Bidadi, Ramanagara, Channapatna, Maddur, Mandya and Srirangapatna. For idli, toys or vada you have to come off it, on to the old road that runs through the towns.</p>${ticks(['Decide on your stop before you set off. The exits are few, and there is no turning back for a missed one.', 'A car pays about ₹360 in toll for the whole stretch, one way. Keep your FASTag topped up.', 'Bikes and autos are not allowed on the main lanes. Riders take the service road all the way, past all the food.', 'Fill fuel by Mysuru. After Kushalnagar the pumps get fewer.'])}`))}

@@ -29,6 +29,10 @@ const ICONS = {
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="${ICONS[name]}"/></svg>`;
 
+// For the minute after a deploy, a page can arrive before the style and scripts it names, and the browser may then keep the miss.
+// A file from /assets/ that fails is asked for again, up to four times, at an address the browser has not seen.
+const RETRY = `addEventListener('error',function(e){var t=e.target,u=t&&(t.href||t.src)||'',n=+(t&&t.dataset&&t.dataset.n||0);if(!/\\/assets\\//.test(u)||n>3)return;setTimeout(function(){var c=document.createElement(t.tagName);if(t.href){c.rel='stylesheet';c.href=u.split('?')[0]+'?r='+Date.now()}else{c.async=false;c.src=u.split('?')[0]+'?r='+Date.now()}c.dataset.n=n+1;document.head.appendChild(c)},[200,2000,5000,10000][n])},true)`;
+
 function business(cfg, base) {
   const t = tools(cfg), amounts = GAMES.map((g) => t.price(g.id).price).filter(Boolean);
   const offers = GAMES.filter((g) => t.price(g.id).price).map((g) => ({
@@ -101,6 +105,7 @@ ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="$
 <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="/ride/l/${first}.webp" media="(min-aspect-ratio: 9/10)" fetchpriority="high">
 <link rel="preload" as="image" href="/ride/p/${first}.webp" media="(max-aspect-ratio: 9/10)" fetchpriority="high">
+<script>${RETRY}</script>
 <link rel="stylesheet" href="/${assets.css}">
 <script>document.documentElement.className='js'</script>
 <script src="/${assets.film}" defer></script>
