@@ -99,7 +99,7 @@ export function guides(cfg, h) {
     '/kn/dubare-ane-shibira/': `ಪಾರ್ಕ್ ದುಬಾರೆಗಿಂತ ${road('park', 'dubare')} ಕಿ.ಮೀ ಮೊದಲೇ ಸಿಗುತ್ತೆ, ಅದೇ ರಸ್ತೆಯಲ್ಲಿ.`,
     '/kn/kushalnagar-pravasi-sthalagalu/': `ಪಾರ್ಕ್ ಕುಶಾಲನಗರದಿಂದ ${road('kushalnagar', 'park')} ಕಿ.ಮೀ, ದುಬಾರೆ ರಸ್ತೆಯಲ್ಲಿ.`,
   };
-  const box = (p, kn) => `<div class="ask"><p><b>${BOX[p.path] || fromTown}</b> ${kn ? `ಕ್ವಾಡ್ ಬೈಕ್ ${rs('quad')}, ಬಿಲ್ಲುಗಾರಿಕೆ ${rs('archery')}.` : `Quad ride ${rs('quad')}, archery ${rs('archery')}.`}</p>${waBtn(kn ? 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಸಮಯ ಕೇಳಿ' : 'Ask for a time', p.wa, 'dark')}</div>`;
+  const box = (p, kn) => `<div class="askbar"><p><b>${BOX[p.path] || fromTown}</b> ${kn ? `ಕ್ವಾಡ್ ಬೈಕ್ ${rs('quad')}, ಬಿಲ್ಲುಗಾರಿಕೆ ${rs('archery')}.` : `Quad ride ${rs('quad')}, archery ${rs('archery')}.`}</p>${waBtn(kn ? 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಸಮಯ ಕೇಳಿ' : 'Ask for a time', p.wa, 'dark')}</div>`;
 
   /* the milestone that ends a guide: how far the next stop on that road is, and its page */
   const PARKSTOP = ['/adventure-park-in-coorg/', 'Hornbill Adventure Coorg'];

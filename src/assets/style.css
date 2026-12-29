@@ -265,7 +265,7 @@ footer p+p{margin-top:8px}
 @media(min-width:761px) and (min-aspect-ratio:9/10){.inner .hero h1{max-width:38vw}.inner .hero .lead{max-width:35vw}}
 
 /* a booking line under the first answer of a guide, and the milestone that ends it */
-.ask{display:flex;justify-content:space-between;align-items:center;gap:16px 34px;margin-top:34px;padding:22px 26px;background:var(--mist);border-radius:3px}.ask p{font-size:19px;line-height:1.35;max-width:36em}.ask .btn{flex:none}
+.askbar{display:flex;justify-content:space-between;align-items:center;gap:16px 34px;margin-top:34px;padding:22px 26px;background:var(--mist);border-radius:3px}.askbar p{font-size:19px;line-height:1.35;max-width:36em}.askbar .btn{flex:none}
 .onward{display:flex;align-items:center;gap:24px;margin-bottom:46px}.onward .stone{--cap:#1f7a4a;order:0;flex:none;border-bottom:2px solid var(--black)}.onward h2{margin-bottom:8px}.onward p{max-width:40em}
 @media(max-width:1280px){.top .call{display:none}}
 @media(max-width:1120px){.cols4.five{grid-template-columns:repeat(3,minmax(0,1fr))}.reach-us{grid-column:1/-1}.reach-us ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:28px}}
@@ -330,7 +330,7 @@ footer p+p{margin-top:8px}
   .rain tr{display:block;font-size:0}.rain th,.rain td{display:inline-block;vertical-align:top;width:54px;padding:3px 0 0;font-size:16px}.rain td::before{content:none}
   .rain tbody th{width:104px;font-size:18px;padding-top:2px}.rain td:nth-child(4){width:calc(100% - 212px)}.rain td:nth-child(4) span{font-size:15px}.rain td i{margin:7px 0 3px}.rain td:nth-child(5){display:block;width:auto}
   /* and the road runs down the page */
-  .ask{display:block;margin:26px -18px -30px;padding:20px 18px 24px;border-radius:0 0 3px 3px}.ask .btn{width:100%;margin-top:14px}
+  .askbar{display:block;margin:26px -18px -30px;padding:20px 18px 24px;border-radius:0 0 3px 3px}.askbar .btn{width:100%;margin-top:14px}
   .onward{align-items:flex-start;gap:16px;margin-bottom:34px}.onward .stone{margin-top:4px}
   .stones{flex-direction:column;gap:12px;padding:10px 0 10px 40px;margin-bottom:28px}
   .stones::before{right:auto;top:0;width:26px;height:auto;background:repeating-linear-gradient(transparent 0,transparent 14px,#fff 14px,#fff 32px) 50% 0/3px 100% no-repeat,var(--black)}
