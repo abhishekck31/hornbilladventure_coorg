@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Website of Hornbill Adventures, near Kushalnagar, Coorg",
+  "description": "Website of Hornbill Adventure Coorg, near Kushalnagar, Coorg",
   "scripts": { "build": "node build.mjs" },
   "engines": { "node": ">=18" }
 }

@@ -278,6 +278,8 @@ footer p+p{margin-top:8px}
   .last::before{background:linear-gradient(rgba(240,241,235,0),rgba(240,241,235,.96) 13%,rgba(240,241,235,.9) 36%,rgba(240,241,235,.4) 46%,rgba(240,241,235,0) 56%);-webkit-mask:none;mask:none}
 }
 @media(max-width:760px){
+  /* a board keeps its own layer after it has opened, so the phone does not paint it a second time in the middle of a scroll */
+  .panel.wait{will-change:transform}
   :root{--dockh:70px;--toph:56px;--side:14px;--open:40vh}
   body{padding-bottom:var(--dockh)}
   .top{padding:0 18px}.top>.btn{display:none}.top .call{display:block;margin-left:auto}

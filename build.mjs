@@ -75,5 +75,5 @@ if (!relative && !forPages) {
   Cache-Control: public, max-age=31536000, immutable
 `);
 }
-await writeFile(join(out, 'site.webmanifest'), JSON.stringify({ name: 'Hornbill Adventures', short_name: 'Hornbill', start_url: './', display: 'browser', background_color: '#dfe6e0', theme_color: '#123a2b', icons: [{ src: './favicon.png', sizes: '192x192', type: 'image/png' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png' }] }));
+await writeFile(join(out, 'site.webmanifest'), JSON.stringify({ name: 'Hornbill Adventure Coorg', short_name: 'Hornbill Adventure Coorg', start_url: './', display: 'browser', background_color: '#dfe6e0', theme_color: '#123a2b', icons: [{ src: './favicon.png', sizes: '192x192', type: 'image/png' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 console.log(`${pages.length} pages written to ${outName}/${base ? ' for ' + base : '. No site address set yet: canonical links and the sitemap are left out. Set "url" in site.config.json.'}`);
