@@ -321,6 +321,7 @@ footer p+p{margin-top:8px}
   .dist,.dist tbody,.dist tr{display:block}.dist tr{padding:14px 0 10px;border-top:2px solid var(--green)}.dist tr:last-child{border-bottom:2px solid var(--green)}
   .dist th,.dist td{display:block;padding:0;border:0}.dist tbody th{font-size:23px;margin-bottom:6px}
   .dist td{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:3px 0}.dist td::before{content:attr(data-h);font-weight:600;font-size:16px}
+  .bill tr{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0 8px}.bill tbody th{font-size:20px;margin:0}.bill td{display:block;padding:0;text-align:right;white-space:nowrap}.bill td::before{content:none}
   .guide .head{display:block}.guide .head p{margin-top:12px}
   .rain tr{display:block;font-size:0}.rain th,.rain td{display:inline-block;vertical-align:top;width:54px;padding:3px 0 0;font-size:16px}.rain td::before{content:none}
   .rain tbody th{width:104px;font-size:18px;padding-top:2px}.rain td:nth-child(4){width:calc(100% - 212px)}.rain td:nth-child(4) span{font-size:15px}.rain td i{margin:7px 0 3px}.rain td:nth-child(5){display:block;width:auto}

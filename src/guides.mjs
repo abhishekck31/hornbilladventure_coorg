@@ -114,7 +114,7 @@ ${p.sections}
   const family = trip({ people: 4, days: 3, rooms: 2, room: TRIP.room, food: plain, km: tripKm + 60, games: ['kart', 'archery', 'rifle'], gates: [TRIP.dubare[0] + 60 + hillGates[0], TRIP.dubare[1] + 80 + hillGates[1]] });
   const friends = trip({ people: 6, days: 2, rooms: 3, room: TRIP.room, food: plain, kmpl: 11, games: ['quad', 'kart', 'paintball'], gates: [TRIP.dubare[0] + hillGates[0], TRIP.dubare[1] + hillGates[1]] });
   const one = (a, b) => (a === b ? rupees(a) : span(a, b));
-  const bill = (x) => table(['', 'For everyone'], [...x.rows.map(([n, a, b]) => [n, one(a, b)]), ['Total', `<b>${span(...x.sum)}</b>`], ['For each person', `<b>${span(...x.each)}</b>`]], 'pairs');
+  const bill = (x) => table(['', 'About'], [...x.rows.map(([n, a, b]) => [n, one(a, b)]), ['Total', `<b>${span(...x.sum)}</b>`], ['For each person', `<b>${span(...x.each)}</b>`]], 'pairs bill');
 
   /* ---------------- 1. Dubare: hours, fee and rules ---------------- */
   guide({
