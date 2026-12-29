@@ -13,6 +13,16 @@
     if (window.gtag) window.gtag("event", n, { page: location.pathname }); if (window.plausible) window.plausible(n);
   });
 
+  /* ---------- Dubare: what today usually means, by the clock in India ---------- */
+  $$("[data-dubare]").forEach(function (box) {
+    var kn = box.dataset.dubare === "kn", now = new Date(Date.now() + 198e5), d = now.getUTCDay(), m = now.getUTCHours() * 60 + now.getUTCMinutes(), rest = d === 2;
+    var name = (kn ? "ಭಾನುವಾರ ಸೋಮವಾರ ಮಂಗಳವಾರ ಬುಧವಾರ ಗುರುವಾರ ಶುಕ್ರವಾರ ಶನಿವಾರ" : "Sunday Monday Tuesday Wednesday Thursday Friday Saturday").split(" ")[d];
+    var line = kn
+      ? "ಇವತ್ತು " + name + ". " + (rest ? "ದುಬಾರೆಗೆ ಸಾಮಾನ್ಯವಾಗಿ ರಜೆ." : m < 660 ? "ಸಾಮಾನ್ಯವಾಗಿ ತೆರೆದಿರುತ್ತೆ: 9:30 ರಿಂದ 11:30, ಆಮೇಲೆ ಸಂಜೆ 4 ರಿಂದ 5:30." : m < 1020 ? "ಮುಂದಿನ ಸಮಯ ಸಾಮಾನ್ಯವಾಗಿ ಸಂಜೆ 4 ರಿಂದ 5:30." : d === 1 ? "ಇವತ್ತಿನ ಸಮಯ ಮುಗೀತು. ನಾಳೆ ಮಂಗಳವಾರ, ಸಾಮಾನ್ಯವಾಗಿ ರಜೆ." : "ಇವತ್ತಿನ ಸಮಯ ಮುಗೀತು. ನಾಳೆ ಬೆಳಿಗ್ಗೆ 9:30 ಕ್ಕೆ ಬನ್ನಿ.")
+      : "Today is " + name + ". " + (rest ? "Dubare is usually closed on Tuesdays." : m < 660 ? "Dubare is usually open: 9:30 to 11:30 AM, then 4 to 5:30 PM." : m < 1020 ? "The next session is usually 4 to 5:30 PM." : d === 1 ? "The sessions are over, and tomorrow is Tuesday, the usual rest day." : "The sessions are over. The next one is usually at 9:30 tomorrow morning.");
+    $("b", box).textContent = line; box.classList.toggle("rest", rest);
+  });
+
   /* ---------- weather over the film ---------- */
   var rb = $("#rainbtn"), sky = "";
   if (!window.FILM || !window.FILM.live) { if (rb) rb.remove(); rb = null; $$("[data-weather]").forEach(function (b) { b.remove(); }); }

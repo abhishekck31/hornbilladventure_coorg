@@ -1,6 +1,6 @@
 # Hornbill Adventure Coorg
 
-The website of Hornbill Adventure Coorg, an adventure park near Kushalnagar in Coorg. It is a fast, static site: one film-like ride through the park that follows the scroll, a planner that writes the booking message, a page for each game, and 18 guide pages for people planning a trip to Coorg. Bookings go to WhatsApp or a phone call.
+The website of Hornbill Adventure Coorg, an adventure park near Kushalnagar in Coorg. It is a fast, static site: one film-like ride through the park that follows the scroll, a planner that writes the booking message, a page for each game, and 20 guide pages for people planning a trip to Coorg. Bookings go to WhatsApp or a phone call.
 
 ## Build
 
@@ -30,7 +30,7 @@ Update `rating` by hand from the Google Maps listing now and then, with the day 
 
 `src/guides.mjs` holds the pages people find through search. Each one names its sources at the foot and shows the day its facts were checked. Prices of our own games come from `site.config.json`, and distances from the `ROADS` table in `src/data.mjs`, so nothing is typed twice.
 
-- **After checking the facts again,** change `UPDATED` in `src/data.mjs`. That one date is on every guide and in `sitemap.xml`, so change it only when the facts were really checked.
+- **After checking the facts again,** give the guide its new `updated` date in `src/guides.mjs`. The page shows it and `sitemap.xml` carries it, so change it only when the facts were really checked. The petrol, toll, bus, room and food figures behind the 2-day trip cost are in `TRIP` in `src/data.mjs`.
 - **What changes most:** the hours, tickets and weekly rest day at Dubare and Harangi, and the entry fee at Nisargadhama. Look at them about once a month.
 - **To add a guide,** copy one in the list, give it its own path, title, description and questions, and link to it from two or three pages. The hub page and the sitemap pick it up. Write a new page only when it answers something no other page here does.
 - The park has no zip line and no rope course. The guides say so. Keep it that way unless that changes.

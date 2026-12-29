@@ -207,6 +207,7 @@ details p{padding:0 40px 20px 0;max-width:42em}
 .guide h2+.facts-list,.guide h2+.ticks{margin-top:24px}
 .guide .scene.last{min-height:84vh;min-height:84svh;margin-top:4vh}
 .checked{font-size:16px;font-weight:600;margin-top:14px}
+.today{border-left:10px solid var(--green);padding:4px 0 2px 20px;margin-bottom:34px}.today.rest{border-color:var(--red)}.today b{font-size:clamp(24px,2.4vw,32px);font-weight:800;font-stretch:84%;line-height:1.1}.today p+p{margin-top:8px;font-size:17px;max-width:44em}
 .gap{margin-top:26px}.cols h3+p,.cols h3+.ticks{margin-top:12px}
 .panel p>a,.panel li>a,.panel td a,.panel th a{text-decoration-thickness:2px;text-decoration-color:var(--gold)}
 .team p>a{text-decoration-color:var(--black)}

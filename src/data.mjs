@@ -53,6 +53,20 @@ export function road(a, b) {
   return n >= 150 ? Math.round(n / 5) * 5 : Math.round(n);
 }
 
+// Bengaluru to Mysuru and beyond, km from the centre of Bengaluru, as the sources on the "on the way" guide give them
+export const WAY = { bidadi: 35, janapada: 53, channapatna: 65, maddur: 80, srirangapatna: 125, ranganathittu: 130, mysuru: 140, hunsur: 190 };
+
+// What a weekend from Bengaluru costs, lowest and highest seen in December 2026, in rupees. Our own prices come from site.config.json.
+export const TRIP = {
+  petrol: 112, kmpl: 15, // a litre in Bengaluru, and what an ordinary car does on the highway
+  toll: [720, 820], // both ways, one car
+  bus: [440, 980], // KSRTC, one seat, one way
+  local: [300, 1000], // local rides over two days, each person
+  room: [1200, 3500], // one simple homestay room for two, one night
+  food: [800, 1500], // two days, each person
+  dubare: [200, 230], // each person, working day and holiday
+};
+
 // Kushalnagar, monthly averages for 1991 to 2021 from climate-data.org: day high, night low, rain in mm, days with rain
 export const CLIMATE = [
   ['January', 28, 15, 5, 1], ['February', 30, 17, 6, 2], ['March', 32, 19, 15, 2], ['April', 32, 21, 52, 8], ['May', 30, 21, 109, 14], ['June', 25, 20, 213, 19],
