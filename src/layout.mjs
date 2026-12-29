@@ -49,7 +49,7 @@ export function jsonld(cfg, page, base) {
   const graph = [business(cfg, base)];
   if (page.path === '/') graph.push({ '@type': 'WebSite', name: PARK.name, ...(base ? { '@id': base + '/#site', url: base + '/' } : {}), inLanguage: 'en-IN' });
   if (page.path !== '/' && base) {
-    const trail = [['Hornbill Adventures', '/'], ...(page.parent ? [page.parent] : []), [page.crumb || page.h1, page.path]];
+    const trail = [['Hornbill Adventure Coorg', '/'], ...(page.parent ? [page.parent] : []), [page.crumb || page.h1, page.path]];
     graph.push({ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + path })) });
   }
   if (page.guide && base) {
@@ -70,7 +70,7 @@ export function shell(cfg, page, assets, base, pages) {
   const url = base ? base + page.path : '';
   const alt = page.alternates && base ? page.alternates.map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${base + p}">`).join('\n') : '';
   const first = String(page.film?.from ?? 0).padStart(3, '0');
-  const book = page.wa || 'Hi Hornbill Adventures! I would like to book.';
+  const book = page.wa || 'Hi Hornbill Adventure Coorg! I would like to book.';
   return `<!DOCTYPE html>
 <html lang="${page.lang || 'en-IN'}" class="no-js">
 <head>
@@ -82,9 +82,9 @@ ${url ? `<link rel="canonical" href="${url}">` : ''}
 ${alt}
 <meta name="robots" content="${page.noindex ? 'noindex' : 'index,follow,max-image-preview:large'}">
 <meta name="theme-color" content="#123a2b">
-<meta property="og:type" content="${page.guide ? 'article' : 'website'}"><meta property="og:site_name" content="Hornbill Adventures"><meta property="og:locale" content="${kn ? 'kn_IN' : 'en_IN'}">
+<meta property="og:type" content="${page.guide ? 'article' : 'website'}"><meta property="og:site_name" content="Hornbill Adventure Coorg"><meta property="og:locale" content="${kn ? 'kn_IN' : 'en_IN'}">
 <meta property="og:title" content="${esc(page.og || page.title)}"><meta property="og:description" content="${esc(page.description)}">
-${url ? `<meta property="og:url" content="${url}">` : ''}<meta property="og:image" content="${base}/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The yard at Hornbill Adventures at dawn, with quad bikes in a row and misty Coorg hills behind">
+${url ? `<meta property="og:url" content="${url}">` : ''}<meta property="og:image" content="${base}/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The yard at Hornbill Adventure Coorg at dawn, with quad bikes in a row and misty Coorg hills behind">
 <meta name="twitter:card" content="summary_large_image">
 ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(cfg.googleSiteVerification)}">` : ''}
 <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
@@ -106,7 +106,7 @@ ${cfg.cloudflareAnalyticsToken ? `<script defer src="https://static.cloudflarein
 </div>
 
 <header class="top" id="top">
-  <a class="name" href="/" aria-label="Hornbill Adventures, home"><b>Hornbill</b> <span>Adventures</span></a>
+  <a class="name" href="/" aria-label="Hornbill Adventure Coorg, home"><b>Hornbill</b> <span>Adventure Coorg</span></a>
   <nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === page.path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
   <a class="call" href="${t.tel}" data-track="call">${esc(cfg.phone)}</a>
   <a class="btn gold small" href="${page.path === '/' ? '#plan' : t.wa(book)}" ${page.path === '/' ? '' : 'target="_blank" rel="noopener" data-track="whatsapp"'}>${page.path === '/' ? 'Plan and book' : 'Book on WhatsApp'}</a>
@@ -118,7 +118,7 @@ ${page.body}
 
 <footer>
   <div class="wrap">
-    <p class="name"><b>Hornbill</b> <span>Adventures</span></p>
+    <p class="name"><b>Hornbill</b> <span>Adventure Coorg</span></p>
     <div class="cols4 five">
       <div><h2>Games</h2><ul><li><a href="/quad-biking-coorg/">Quad biking in Coorg</a></li><li><a href="/mud-kart-coorg/">Mud kart in Coorg</a></li><li><a href="/paintball-coorg/">Paintball in Coorg</a></li><li><a href="/archery-coorg/">Archery and air rifle</a></li><li><a href="/team-outing-coorg/">Team and college outings</a></li></ul></div>
       <div><h2>Your visit</h2><ul><li><a href="/#plan">Plan your day</a></li><li><a href="/#season">When to come</a></li><li><a href="/#ready">Before you come</a></li><li><a href="/things-to-do-near-kushalnagar/">Things to do near Kushalnagar</a></li><li><a href="/kn/" lang="kn" hreflang="kn">ಕನ್ನಡ</a></li></ul></div>

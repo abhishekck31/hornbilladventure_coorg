@@ -7,15 +7,15 @@ export function pages(cfg) {
   const pic = (n, alt, w = 800, h = 600, extra = 'loading="lazy"') => `<img src="/img/${n}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${extra} decoding="async">`;
   const waBtn = (label, text, cls = 'gold') => `<a class="btn ${cls}" href="${t.wa(text)}" target="_blank" rel="noopener" data-track="whatsapp">${label}</a>`;
   const callBtn = (label = 'Call the park', cls = 'plain') => `<a class="btn ${cls}" href="${t.tel}" data-track="call">${label}</a>`;
-  const priceTag = (id) => { const p = t.price(id); return p.price ? `<p class="price"><b>${rupees(p.price)}</b> <span>${t.who(id)}, <br>${p.includes}</span></p>` : `<p class="price"><a class="ask" href="${t.wa(`Hi Hornbill Adventures! What is the price for ${G[id].name.toLowerCase()}?`)}" target="_blank" rel="noopener" data-track="whatsapp">Ask the price on WhatsApp</a></p>`; };
+  const priceTag = (id) => { const p = t.price(id); return p.price ? `<p class="price"><b>${rupees(p.price)}</b> <span>${t.who(id)}, <br>${p.includes}</span></p>` : `<p class="price"><a class="ask" href="${t.wa(`Hi Hornbill Adventure Coorg! What is the price for ${G[id].name.toLowerCase()}?`)}" target="_blank" rel="noopener" data-track="whatsapp">Ask the price on WhatsApp</a></p>`; };
   const rs = (id) => rupees(t.price(id).price);
   const add = (id, label) => `<button type="button" class="btn gold" data-add="${id}" data-label="${label}">${label}</button>`;
   const bars = [['5', r.five], ['4', r.four], ['3', r.three], ['2', r.two], ['1', r.one]];
 
   const home = {
     path: '/', film: { from: 0, to: 168 },
-    title: 'Quad Biking, Mud Kart and Paintball in Coorg | Hornbill Adventures',
-    og: 'Hornbill Adventures, Coorg',
+    title: 'Hornbill Adventure Coorg | Quad Biking, Mud Kart and Paintball',
+    og: 'Hornbill Adventure Coorg',
     description: `Quad biking ${rs('quad')}, mud kart ${rs('kart')} for two, paintball ${rs('paintball')}, archery and air rifle ${rs('archery')} near Kushalnagar, Coorg. Open every day, 9 AM to 8 PM. Book on WhatsApp.`,
     alternates: [['en-IN', '/'], ['kn', '/kn/'], ['x-default', '/']],
     faq: [FAQ.guide, FAQ.length, FAQ.age, FAQ.group, FAQ.rain, FAQ.pay, FAQ.access, FAQ.book],
@@ -96,8 +96,8 @@ export function pages(cfg) {
     <div class="send">
       <p class="est"><span id="estlabel"></span> <b id="est">Pick a game</b></p>
       <p class="estnote" id="estnote">Your message writes itself as you choose.</p>
-      <div class="phone"><p class="to">To Hornbill Adventures</p><p class="bubble" id="msg">Hi Hornbill Adventures! We would like to come.</p></div>
-      <a class="btn dark" id="wa" href="${t.wa('Hi Hornbill Adventures! We would like to come. Which games can we play, and is there a free time?')}" target="_blank" rel="noopener" data-track="whatsapp">Send on WhatsApp</a>
+      <div class="phone"><p class="to">To Hornbill Adventure Coorg</p><p class="bubble" id="msg">Hi Hornbill Adventure Coorg! We would like to come.</p></div>
+      <a class="btn dark" id="wa" href="${t.wa('Hi Hornbill Adventure Coorg! We would like to come. Which games can we play, and is there a free time?')}" target="_blank" rel="noopener" data-track="whatsapp">Send on WhatsApp</a>
       <div class="btns"><button type="button" class="btn plain" id="copy">Copy message</button>${callBtn('Call instead')}</div>
       <p class="fine">Nothing is booked until the park replies.</p>
     </div>
@@ -154,7 +154,7 @@ export function pages(cfg) {
     <div class="compass"><svg id="map" viewBox="0 0 600 600" role="img" aria-label="Places around the park, drawn at their true direction and distance"></svg><img id="bird" src="/img/bird.webp" alt="" width="346" height="196" loading="lazy"></div>
   </div>
   <div class="way">
-    <div><h3>Find us</h3><address>Hornbill Adventures<br>${PARK.street}<br>${PARK.town}, ${PARK.region} ${PARK.pin}</address><p>Google plus code ${PARK.pluscode}</p><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></div>
+    <div><h3>Find us</h3><address>Hornbill Adventure Coorg<br>${PARK.street}<br>${PARK.town}, ${PARK.region} ${PARK.pin}</address><p>Google plus code ${PARK.pluscode}</p><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">Open in Google Maps</a></div>
     <div><h3>Coming from</h3><ul><li><b>Mysuru</b> about 90 km to Kushalnagar</li><li><b>Bengaluru</b> about 225 km to Kushalnagar</li><li><b>Madikeri</b> about 30 km to Kushalnagar</li></ul><p>KSRTC buses stop at Kushalnagar. The nearest big railway station is Mysuru.</p></div>
     <div><h3>Open</h3><p class="hours">9 AM to 8 PM<br>All seven days</p><p id="now"></p></div>
   </div>
@@ -172,7 +172,7 @@ export function pages(cfg) {
     ...p,
     body: `
 <section class="scene hero" data-u="0"><div class="intro">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Hornbill Adventures</a> <span aria-hidden="true">/</span> <span>${p.crumb}</span></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Hornbill Adventure Coorg</a> <span aria-hidden="true">/</span> <span>${p.crumb}</span></nav>
   <h1>${p.h1}</h1><p class="lead">${p.lead}</p>
   <div class="btns">${waBtn(p.cta || 'Book on WhatsApp', p.wa)}${callBtn()}</div>
 </div></section>
@@ -182,10 +182,10 @@ ${p.sections}
 
   const quad = inner({
     path: '/quad-biking-coorg/', short: 'The 1.3 km ride with a guide, and what it costs.', crumb: 'Quad biking', game: 'quad', film: { from: 20, to: 44 },
-    title: `Quad Biking in Coorg: ATV Ride, ${rs('quad')} | Hornbill Adventures`,
+    title: `Quad Biking in Coorg: ATV Ride, ${rs('quad')} | Hornbill Adventure Coorg`,
     description: `Guided quad bike and ATV rides on a red mud track near Kushalnagar, Coorg. ${rs('quad')} per person for a 1.3 km ride, with a guide on every ride. Open daily 9 AM to 8 PM. Book on WhatsApp.`,
     h1: 'Quad biking in Coorg', lead: 'An ATV ride of 1.3 km on red mud between the coffee plants, with a guide alongside from start to finish.',
-    wa: 'Hi Hornbill Adventures! We would like to book quad biking. Which times are free?', endline: 'The quads are ready when you are',
+    wa: 'Hi Hornbill Adventure Coorg! We would like to book quad biking. Which times are free?', endline: 'The quads are ready when you are',
     faq: [FAQ.guide, FAQ.length, ['Do I need to know how to ride?', 'You do not have to be an expert. A guide goes with every ride and controls the speed and the route. Tell them if it is your first time.'], ['Is quad biking the same as an ATV ride?', 'Yes. Quad bike and ATV are two names for the same four-wheeled bike.'], ['Can we ride in the monsoon?', 'Often, yes. Rain makes the track softer and muddier, and the park may pause rides in heavy rain. Message on the day before you set out.'], FAQ.age],
     sections: `
 <section class="panel split" data-u=".25,.75"><div class="cols"><div>
@@ -202,10 +202,10 @@ ${others(['kart', 'paintball', 'archery'])}`,
   const pbFaq = [['How many paintballs do we get?', `The price of ${rs('paintball')} per person covers 60 paintballs.`], ['How many people do we need?', 'You need two sides, so bring at least one friend. Bigger groups split into two teams. Tell the park your number on WhatsApp and ask what works best.'], ['Can we shoot without playing a match?', `Yes. Paintball target is ${rs('target')} per person for 20 paintballs, and you shoot at a target instead of at each other.`], ['Does paintball hurt?', 'You can feel a hit, a bit like a hard flick. The camo suit, vest and mask take most of it. Keep your mask on for the whole game.'], ['Will the paint wash out?', 'Paintball paint is made to wash off with water, but wear clothes you do not mind marking.'], FAQ.group, FAQ.rain];
   const paint = inner({
     path: '/paintball-coorg/', short: 'How a match goes, and how many balls you get.', crumb: 'Paintball', game: 'paintball', film: { from: 40, to: 64 },
-    title: `Paintball in Coorg, ${rs('paintball')} for 60 Balls | Hornbill Adventures`,
+    title: `Paintball in Coorg, ${rs('paintball')} for 60 Balls | Hornbill Adventure Coorg`,
     description: `Paintball near Kushalnagar, Coorg: ${rs('paintball')} per person for 60 paintballs on a netted field, or paintball target shooting at ${rs('target')} for 20. For friends, families and teams. Open daily.`,
     h1: 'Paintball in Coorg', lead: 'Two sides, sixty paintballs each and a netted field with tyre stacks to hide behind.',
-    wa: 'Hi Hornbill Adventures! We would like to play paintball. We are 6 people. Which times are free?', endline: 'Pick your side',
+    wa: 'Hi Hornbill Adventure Coorg! We would like to play paintball. We are 6 people. Which times are free?', endline: 'Pick your side',
     faq: pbFaq,
     sections: `
 <section class="panel split" data-u=".25,.75"><div class="cols"><div>
@@ -216,7 +216,7 @@ ${others(['kart', 'paintball', 'archery'])}`,
   <h3>Three rules worth keeping</h3><ul class="ticks"><li>Masks stay on until everyone has stopped firing.</li><li>No shots at someone who has put a hand up.</li><li>Listen for the instructor. When they stop the game, it stops.</li></ul>
 </div></div></section>
 <section class="panel split" id="target"><div class="cols"><div>${pic('a-target', G.target.alt)}</div><div><h2>Paintball target</h2><p>All the aim and none of the ambush. You get 20 paintballs and a target, and nobody shoots back.</p>${facts([['Price', t.cost('target')], ['Good for', 'Anyone who would rather not play a match']])}<ul class="ticks"><li>Fire one ball first and see where it lands before you use the rest.</li><li>Squeeze the trigger. A hard pull drags the shot off to one side.</li><li>Keep the marker pointed at the target until you have put it down.</li></ul></div></div></section>
-<section class="panel team" id="groups"><div class="cols"><div><h2>Bringing a team?</h2><p>An office outing or a college batch fills a paintball field nicely, and the mud karts, archery and air rifle keep the rest busy between rounds.</p><p>Send your number, your date and roughly when you will arrive. That helps the park get the field and the suits ready. <a href="/team-outing-coorg/">How to run a group day</a></p></div><div class="btns">${waBtn('Send your group size', 'Hi Hornbill Adventures! We are a group of 20 and would like to play paintball. Date: ')}${callBtn('Talk it over')}</div></div></section>
+<section class="panel team" id="groups"><div class="cols"><div><h2>Bringing a team?</h2><p>An office outing or a college batch fills a paintball field nicely, and the mud karts, archery and air rifle keep the rest busy between rounds.</p><p>Send your number, your date and roughly when you will arrive. That helps the park get the field and the suits ready. <a href="/team-outing-coorg/">How to run a group day</a></p></div><div class="btns">${waBtn('Send your group size', 'Hi Hornbill Adventure Coorg! We are a group of 20 and would like to play paintball. Date: ')}${callBtn('Talk it over')}</div></div></section>
 <section class="panel ready"><h2>Paintball questions</h2>${faqList(pbFaq)}</section>
 ${others(['quad', 'kart', 'rifle'])}`,
   });
@@ -227,7 +227,7 @@ ${others(['quad', 'kart', 'rifle'])}`,
     title: `Mud Kart in Coorg: Off-Road Go Karting, ${rs('kart')} for Two`,
     description: `Mud karting near Kushalnagar, Coorg: ${rs('kart')} for two people, for 3 laps of the mud track. Open every day, 9 AM to 8 PM. Book on WhatsApp or call.`,
     h1: 'Mud kart in Coorg', lead: 'Three laps of mud, priced for two. One of you drives and the other one has opinions.',
-    wa: 'Hi Hornbill Adventures! We would like to book the mud kart. Which times are free?', endline: 'Three laps. No clean shoes',
+    wa: 'Hi Hornbill Adventure Coorg! We would like to book the mud kart. Which times are free?', endline: 'Three laps. No clean shoes',
     faq: kartFaq,
     sections: `
 <section class="panel split" data-u=".2,.75"><div class="cols"><div>
@@ -244,10 +244,10 @@ ${others(['quad', 'paintball', 'archery'])}`,
   const arFaq = [['How many arrows and shots do we get?', `Archery is ${rs('archery')} per person for 8 arrows. The air rifle is ${rs('rifle')} per person for 10 shots.`], ['I have never held a bow. Is that all right?', 'Yes. Ask the staff to show you how to stand, draw and let go before your first arrow.'], ['Can children try archery?', 'Tell the park their ages when you book. The staff will say whether they have a bow that suits.'], ['What is an air rifle?', 'It fires a small pellet with compressed air at a paper or metal target. You only ever point it down the lane.'], FAQ.rain, FAQ.book];
   const arch = inner({
     path: '/archery-coorg/', crumb: 'Archery and air rifle', game: 'archery', film: { from: 84, to: 106 },
-    title: `Archery and Air Rifle in Coorg from ${rs('archery')} | Hornbill Adventures`,
+    title: `Archery and Air Rifle in Coorg from ${rs('archery')} | Hornbill Adventure Coorg`,
     description: `Archery near Kushalnagar, Coorg: ${rs('archery')} per person for 8 arrows. Air rifle shooting: ${rs('rifle')} for 10 shots. Beginners welcome. Open every day, 9 AM to 8 PM. Book on WhatsApp.`,
     h1: 'Archery and air rifle in Coorg', lead: 'The quiet corner of the park. Two ways to find out who really has the best aim in the family.',
-    wa: 'Hi Hornbill Adventures! We would like to try archery and air rifle shooting. Which times are free?', endline: 'Loser buys the coffee',
+    wa: 'Hi Hornbill Adventure Coorg! We would like to try archery and air rifle shooting. Which times are free?', endline: 'Loser buys the coffee',
     faq: arFaq,
     sections: `
 <section class="panel split" data-u=".2,.5"><div class="cols"><div>
@@ -264,10 +264,10 @@ ${others(['target', 'kart', 'quad'])}`,
   const grFaq = [['How big can our group be?', 'Send your number on WhatsApp and ask. The park will tell you how many can play each game at once and how long your group will need.'], ['Can we ask for a group price?', 'Yes, ask when you message. Say how many you are and which games you want, so they can give you one total.'], ['What if some people do not want to play?', 'They can watch, take photos and try the quieter games. Archery and air rifle shooting suit people who would rather not get muddy.'], ['What happens if it rains?', FAQ.rain[1]], ['How early should we book?', 'As early as you can for a weekend or a holiday. Send the date first, even if your final number is not ready.']];
   const team = inner({
     path: '/team-outing-coorg/', short: 'Running a day for an office or a college batch.', crumb: 'Team and college outings', film: { from: 42, to: 76 },
-    title: 'Team Outing in Coorg: Games for Groups | Hornbill Adventures',
+    title: 'Team Outing in Coorg: Games for Groups | Hornbill Adventure Coorg',
     description: 'Plan an office outing or college trip near Kushalnagar, Coorg: paintball, quad bikes, mud karts, archery and air rifle, with a price for each. Send your group size on WhatsApp.',
     h1: 'Team and college outings in Coorg', lead: 'Six games in one place, with something for the loud ones and the quiet ones.',
-    wa: 'Hi Hornbill Adventures! We are planning a group outing.\nPeople: \nDate: \nArriving at about: \nGames we like: \nWhat would it cost for all of us?', endline: 'Send the number. Sort the teams later', cta: 'Plan it on WhatsApp',
+    wa: 'Hi Hornbill Adventure Coorg! We are planning a group outing.\nPeople: \nDate: \nArriving at about: \nGames we like: \nWhat would it cost for all of us?', endline: 'Send the number. Sort the teams later', cta: 'Plan it on WhatsApp',
     faq: grFaq,
     sections: `
 <section class="panel split" data-u=".15,.5"><div class="cols"><div>
@@ -289,7 +289,7 @@ ${others(['paintball', 'quad', 'kart'])}`,
     title: 'Things to Do near Kushalnagar: a One-Day Plan That Fits',
     description: 'A practical one-day plan around Kushalnagar, Coorg: Dubare Elephant Camp in the morning, the Golden Temple, Nisargadhama island and an afternoon of quad biking and paintball.',
     h1: 'Things to do near Kushalnagar', lead: 'Elephants, a golden temple, an island in the Kaveri and an adventure park, all within 20 km of each other by road.',
-    wa: 'Hi Hornbill Adventures! We are planning a day around Kushalnagar and would like to come to the park in the afternoon. Which times are free?', endline: 'Save the afternoon for the park',
+    wa: 'Hi Hornbill Adventure Coorg! We are planning a day around Kushalnagar and would like to come to the park in the afternoon. Which times are free?', endline: 'Save the afternoon for the park',
     faq: nearFaq,
     sections: `
 <section class="panel" data-u=".2,.5"><div class="head"><h2>One good day, in order</h2><p>Mornings are for elephants, afternoons are for mud.</p></div>
@@ -297,7 +297,7 @@ ${others(['paintball', 'quad', 'kart'])}`,
     <li><time>Morning</time><div><h3>Dubare Elephant Camp</h3><p>You cross the Kaveri by boat and watch the elephants from behind a barrier. The morning session is 9:30 to 11:30 AM and people go in by turns, so be there by 9. Bathing and feeding them stopped in 2026. <a href="/dubare-elephant-camp-timings/">Tickets, rest day and rules</a></p></div></li>
     <li><time>Late morning</time><div><h3>Golden Temple, Bylakuppe</h3><p>Namdroling Monastery stands in one of India&rsquo;s largest Tibetan settlements. Its main hall holds tall golden Buddha statues. Entry is free and it is usually open from 9 AM to 6 PM. Speak softly and cover your shoulders. <a href="/golden-temple-coorg/">More on the visit</a></p></div></li>
     <li><time>Lunch</time><div><h3>Kushalnagar town</h3><p>Eat here before you turn back towards the river. Order something light if a quad ride comes next.</p></div></li>
-    <li><time>From 3 PM</time><div><h3>Hornbill Adventures</h3><p>Start with a <a href="/quad-biking-coorg/">quad ride</a>, then <a href="/paintball-coorg/">paintball</a> while everyone is already muddy. Finish on the <a href="/mud-kart-coorg/">mud karts</a> or the <a href="/archery-coorg/">archery lanes</a>. The park is open until 8 PM.</p></div></li>
+    <li><time>From 3 PM</time><div><h3>Hornbill Adventure Coorg</h3><p>Start with a <a href="/quad-biking-coorg/">quad ride</a>, then <a href="/paintball-coorg/">paintball</a> while everyone is already muddy. Finish on the <a href="/mud-kart-coorg/">mud karts</a> or the <a href="/archery-coorg/">archery lanes</a>. The park is open until 8 PM.</p></div></li>
   </ol></section>
 <section class="panel" data-u=".6,.85"><div class="head"><h2>If you have longer</h2></div>
   <ul class="near">
@@ -312,10 +312,10 @@ ${others(['quad', 'paintball', 'kart'])}`,
   });
 
   const knFaq = [['ಕ್ವಾಡ್ ಬೈಕ್ ರೈಡ್‌ಗೆ ಗೈಡ್ ಬರ್ತಾರಾ?', 'ಹೌದು. ಪ್ರತಿ ರೈಡ್‌ಗೂ ಗೈಡ್ ಜೊತೆಗಿರ್ತಾರೆ. ವೇಗ ಮತ್ತು ದಾರಿ ಎರಡನ್ನೂ ಅವರೇ ನೋಡಿಕೊಳ್ತಾರೆ.'], ['ಮಳೆ ಬಂದ್ರೆ ಏನು?', 'ಸಣ್ಣ ಮಳೆ ಕೊಡಗಿನಲ್ಲಿ ಸಾಮಾನ್ಯ. ಜೋರು ಮಳೆ ಇದ್ರೆ ಕೆಲವು ಆಟಗಳು ನಿಲ್ಲಬಹುದು. ಬರೋ ಮುಂಚೆ ಒಂದು ಮೆಸೇಜ್ ಮಾಡಿ.'], ['ಎಷ್ಟು ಹೊತ್ತಿನವರೆಗೆ ತೆರೆದಿರುತ್ತೆ?', 'ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8 ರವರೆಗೆ.']];
-  const knWa = 'ನಮಸ್ಕಾರ Hornbill Adventures! ನಾವು ಬರಬೇಕು ಅಂತಿದ್ದೀವಿ. ಯಾವ ಸಮಯ ಖಾಲಿ ಇದೆ?';
+  const knWa = 'ನಮಸ್ಕಾರ Hornbill Adventure Coorg! ನಾವು ಬರಬೇಕು ಅಂತಿದ್ದೀವಿ. ಯಾವ ಸಮಯ ಖಾಲಿ ಇದೆ?';
   const kannada = {
     path: '/kn/', short: 'ಆಟಗಳು, ಬೆಲೆ ಮತ್ತು ವಿಳಾಸ.', lang: 'kn', crumb: 'ಕನ್ನಡ', film: { from: 0, to: 44 }, h1: 'ಕೊಡಗಿನ ಕಾಫಿ ತೋಟದ ನಡುವೆ ಆಟ, ಸಾಹಸ', wa: knWa,
-    title: 'ಹಾರ್ನ್‌ಬಿಲ್ ಅಡ್ವೆಂಚರ್ಸ್, ಕೊಡಗು | ಕ್ವಾಡ್ ಬೈಕ್, ಮಡ್ ಕಾರ್ಟ್, ಪೇಂಟ್‌ಬಾಲ್ | ಕುಶಾಲನಗರ',
+    title: 'ಹಾರ್ನ್‌ಬಿಲ್ ಅಡ್ವೆಂಚರ್ ಕೂರ್ಗ್ | ಕ್ವಾಡ್ ಬೈಕ್, ಮಡ್ ಕಾರ್ಟ್, ಪೇಂಟ್‌ಬಾಲ್ | ಕುಶಾಲನಗರ',
     description: `ಕುಶಾಲನಗರದ ಹತ್ತಿರ ಕ್ವಾಡ್ ಬೈಕ್ (${rs('quad')}), ಮಡ್ ಕಾರ್ಟ್ (ಇಬ್ಬರಿಗೆ ${rs('kart')}), ಪೇಂಟ್‌ಬಾಲ್ (${rs('paintball')}), ಬಿಲ್ಲುಗಾರಿಕೆ (${rs('archery')}) ಮತ್ತು ಏರ್ ರೈಫಲ್ (${rs('rifle')}). ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8. ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ.`,
     alternates: [['en-IN', '/'], ['kn', '/kn/'], ['x-default', '/']], faq: knFaq,
     body: `
@@ -324,12 +324,12 @@ ${others(['quad', 'paintball', 'kart'])}`,
 <section class="panel prices" data-u=".3,.8"><div class="head"><h2>ಆಟಗಳು ಮತ್ತು ಬೆಲೆ</h2></div><ul class="board kn-board">${GAMES.map((g) => `
   <li>${pic(g.img, g.kn)}<div><h3>${g.kn}</h3><p>${{ quad: 'ಕೆಂಪು ಮಣ್ಣಿನ ದಾರಿಯಲ್ಲಿ 1.3 ಕಿ.ಮೀ ರೈಡ್. ಗೈಡ್ ಜೊತೆಗಿರ್ತಾರೆ.', paintball: 'ಎರಡು ತಂಡ, 60 ಪೇಂಟ್‌ಬಾಲ್. ಕ್ಯಾಮೊ ಸೂಟ್, ವೆಸ್ಟ್ ಮತ್ತು ಮಾಸ್ಕ್ ಕೊಡ್ತಾರೆ.', kart: 'ಮಣ್ಣಿನ ಟ್ರ್ಯಾಕ್‌ನಲ್ಲಿ 3 ಲ್ಯಾಪ್. ಈ ಬೆಲೆ ಇಬ್ಬರಿಗೆ.', target: '20 ಪೇಂಟ್‌ಬಾಲ್, ಒಂದು ಟಾರ್ಗೆಟ್. ತಂಡ ಬೇಕಿಲ್ಲ.', archery: '8 ಬಾಣ, ನಿಮ್ಮದೇ ಲೇನ್.', rifle: '10 ಶಾಟ್. ಸಣ್ಣ ಗುರಿ, ಸ್ಥಿರವಾದ ಕೈ.' }[g.id]}</p></div>${t.price(g.id).price ? `<p class="price"><b>${rs(g.id)}</b> <span>${t.price(g.id).for > 1 ? 'ಇಬ್ಬರಿಗೆ' : 'ಒಬ್ಬರಿಗೆ'}</span></p>` : '<p class="price"><span class="ask">ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕೇಳಿ</span></p>'}</li>`).join('')}</ul></section>
 <section class="panel ready"><h2>ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು</h2>${faqList(knFaq)}<p class="fine">ಸುತ್ತಮುತ್ತ ಏನಿದೆ? <a href="/kn/kushalnagar-pravasi-sthalagalu/">ಕುಶಾಲನಗರ ಪ್ರವಾಸಿ ಸ್ಥಳಗಳು</a>, <a href="/kn/dubare-ane-shibira/">ದುಬಾರೆ ಆನೆ ಶಿಬಿರ</a></p></section>
-<section class="panel reach"><div class="way"><div><h3>ವಿಳಾಸ</h3><address>Hornbill Adventures<br>TGI ರೆಸಾರ್ಟ್ ಹತ್ತಿರ, ಬಾಳಗೋಡು<br>ಕುಶಾಲನಗರ, ಕರ್ನಾಟಕ ${PARK.pin}</address><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">ಮ್ಯಾಪ್ ತೆರೆಯಿರಿ</a></div><div><h3>ದೂರ</h3><ul><li><b>ಮೈಸೂರು</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 90 ಕಿ.ಮೀ</li><li><b>ಬೆಂಗಳೂರು</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 225 ಕಿ.ಮೀ</li><li><b>ಮಡಿಕೇರಿ</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 30 ಕಿ.ಮೀ</li></ul></div><div><h3>ಸಮಯ</h3><p class="hours">ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8<br>ವಾರದ ಏಳೂ ದಿನ</p></div></div></section>
+<section class="panel reach"><div class="way"><div><h3>ವಿಳಾಸ</h3><address>Hornbill Adventure Coorg<br>TGI ರೆಸಾರ್ಟ್ ಹತ್ತಿರ, ಬಾಳಗೋಡು<br>ಕುಶಾಲನಗರ, ಕರ್ನಾಟಕ ${PARK.pin}</address><a class="btn gold" href="${cfg.maps}" target="_blank" rel="noopener" data-track="map">ಮ್ಯಾಪ್ ತೆರೆಯಿರಿ</a></div><div><h3>ದೂರ</h3><ul><li><b>ಮೈಸೂರು</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 90 ಕಿ.ಮೀ</li><li><b>ಬೆಂಗಳೂರು</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 225 ಕಿ.ಮೀ</li><li><b>ಮಡಿಕೇರಿ</b> ಕುಶಾಲನಗರಕ್ಕೆ ಸುಮಾರು 30 ಕಿ.ಮೀ</li></ul></div><div><h3>ಸಮಯ</h3><p class="hours">ಬೆಳಿಗ್ಗೆ 9 ರಿಂದ ರಾತ್ರಿ 8<br>ವಾರದ ಏಳೂ ದಿನ</p></div></div></section>
 <section class="scene last" data-u="1"><div class="intro"><h2 lang="kn">ಬನ್ನಿ, ಆಡೋಣ!</h2><div class="btns">${waBtn('ವಾಟ್ಸಾಪ್ ಮಾಡಿ', knWa)}<a class="btn plain" href="/" hreflang="en-IN">English</a></div></div></section>`,
   };
 
   const lost = {
-    path: '/404.html', noindex: true, film: { from: 108, to: 112 }, title: 'Page not found | Hornbill Adventures, Coorg', description: 'This page has flown off. Go back to the park or message us on WhatsApp.', h1: 'This page has flown off',
+    path: '/404.html', noindex: true, film: { from: 108, to: 112 }, title: 'Page not found | Hornbill Adventure Coorg', description: 'This page has flown off. Go back to the park or message us on WhatsApp.', h1: 'This page has flown off',
     body: `<section class="scene hero" data-u="0"><div class="intro"><h1>This page has flown off</h1><p class="lead">The games are all still here.</p><div class="btns"><a class="btn gold" href="/">Back to the park</a>${callBtn()}</div></div></section>`,
   };
   const guides = makeGuides(cfg, { t, G, rs, pic, waBtn, callBtn, facts, others, pages: [home, quad, kart, paint, arch, team, near, kannada] });

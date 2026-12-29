@@ -1,6 +1,6 @@
 // Facts about the park that do not change with the season. Prices and numbers live in site.config.json.
 export const PARK = {
-  name: 'Hornbill Adventures',
+  name: 'Hornbill Adventure Coorg',
   street: 'Near TGI Resort, Balgodu',
   town: 'Kushalnagar',
   district: 'Kodagu',
