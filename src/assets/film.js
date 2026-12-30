@@ -248,7 +248,12 @@
   function aim() {
     var y = window.scrollY, h = window.innerHeight; covered = boards.some(function (b) { return b[0] - y < 70 && b[1] - y > h - 10; });
     if (y > 40) moved = true;
-    var w = clamp(toFrame(toU(y)), FROM, TO); if (Math.abs(w - want) > 0.001) { want = w; idleAt = performance.now(); } if (cur < 0) cur = want;
+    var w = clamp(toFrame(toU(y)), FROM, TO); if (Math.abs(w - want) > 0.001) {
+      // a link lands far away at once: cut to the nearest early frame there instead of racing through half the film
+      if (cur >= 0 && Math.abs(w - want) > 40) { cur = clamp(Math.round(w / 16) * 16, FROM, TO); vel = 0; }
+      want = w; idleAt = performance.now();
+    }
+    if (cur < 0) cur = want;
     var u = HOME ? stopAt(want) : 1, ride = HOME && u > 0.5 && u < 5.35, at = Math.round(u) - 1;
     if (ride !== riding) { riding = ride; doc.classList.toggle("riding", ride); }
     if (HOME && at !== railAt) { railAt = at; rail.forEach(function (a, i) { if (i === at) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); }); }
