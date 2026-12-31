@@ -668,6 +668,14 @@ ${knPark}`,
     title: 'Coorg Travel Guides from Kushalnagar | Hornbill Adventure Coorg', description: 'Hours, distances, prices and day plans for the places around Kushalnagar, Coorg: Dubare, the Golden Temple, Nisargadhama, Chiklihole and more. Checked in December 2026.',
     body: () => `
 <section class="scene hero" data-u="0"><div class="intro"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Hornbill Adventure Coorg</a> <span aria-hidden="true">/</span> <span>Guides</span></nav><h1>Coorg guides from the Kushalnagar side</h1><p class="lead">We are out here every day, so we get asked. Hours, distances and day plans, checked and dated.</p></div></section>
+<section class="panel next" data-u=".15,.35">${head('Explore by topic', 'Full directories covering every activity, attraction, town, month and route across Coorg.')}<ul class="links">
+  <li><a href="/coorg-adventures/"><b>Adventures &amp; comparisons</b><span>Quad biking, ATV, mud karting, paintball, shooting, corporate &amp; college outings.</span></a></li>
+  <li><a href="/coorg-places/"><b>All Coorg places &amp; towns</b><span>Kushalnagar, Dubare, Madikeri, Abbey Falls, Mandalpatti, Mallalli, Nagarahole &amp; more.</span></a></li>
+  <li><a href="/coorg-itineraries/"><b>Itineraries &amp; city trips</b><span>1, 2, 3 &amp; 4 day plans from Bengaluru, Mysuru, Mangaluru, Chennai, Hyderabad &amp; Coimbatore.</span></a></li>
+  <li><a href="/coorg-months/"><b>Month by month &amp; 2027 calendar</b><span>All 12 monthly weather guides plus Karnataka &amp; Kodagu holidays for 2027.</span></a></li>
+  <li><a href="/coorg-travel-guide/"><b>Routes, food, coffee &amp; FAQs</b><span>How to reach, buses, airports, rail, Kodava food, coffee tours, safety &amp; budget trips.</span></a></li>
+  <li><a href="/kn/guides/" lang="kn" hreflang="kn"><b>ಕನ್ನಡ ಮಾರ್ಗದರ್ಶಿಗಳು</b><span>ಕುಶಾಲನಗರ, ದುಬಾರೆ, ಮಡಿಕೇರಿ ಮತ್ತು ಹಾರ್ನ್‌ಬಿಲ್ ಪಾರ್ಕ್‌ನ ಎಲ್ಲಾ ಮಾಹಿತಿ ಕನ್ನಡದಲ್ಲಿ.</span></a></li>
+</ul></section>
 ${groups.map(([n, list], i) => panel(`${head(n)}<ul class="links">${list.map((path) => { const g = all.find((x) => x.path === path) || h.pages.find((x) => x.path === path); return `<li><a href="${path}"${g.lang ? ` lang="${g.lang}" hreflang="${g.lang}"` : ''}><b>${g.h1}</b><span>${g.short}</span></a></li>`; }).join('')}</ul>`, i === 0 ? '.2,.5' : '', 'next')).join('\n')}
 <section class="scene last" data-u="1"><div class="intro"><h2>Ask us the rest</h2><div class="btns">${waBtn('Ask on WhatsApp', 'Hi Hornbill Adventure Coorg! We are planning a trip to Coorg and have a question: ')}${callBtn()}</div></div></section>`,
   };
