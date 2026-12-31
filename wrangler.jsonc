@@ -8,5 +8,6 @@
   "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "html_handling": "force-trailing-slash", "run_worker_first": ["/count", "/numbers", "/numbers/"] },
   // The counter keeps its numbers in one SQLite Durable Object, which the free plan includes.
   "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "previews": { "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] } },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }]
 }
