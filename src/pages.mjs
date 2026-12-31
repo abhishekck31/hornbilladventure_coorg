@@ -1,5 +1,6 @@
 import { PARK, GAMES, PLACES, FAQ, road } from './data.mjs';
 import { guides as makeGuides } from './guides.mjs';
+import { seoPages as makeSeoPages } from './seo/index.mjs';
 import { esc, rupees, tools, faqList } from './layout.mjs';
 
 export function pages(cfg) {
@@ -338,6 +339,22 @@ ${others(['quad', 'paintball', 'kart'])}`,
     path: '/404.html', noindex: true, film: { from: 108, to: 112 }, title: 'Page not found | Hornbill Adventure Coorg', description: 'This page has flown off. Go back to the park or message us on WhatsApp.', h1: 'This page has flown off',
     body: `<section class="scene hero" data-u="0"><div class="intro"><h1>This page has flown off</h1><p class="lead">The games are all still here.</p><div class="btns"><a class="btn gold" href="/">Back to the park</a>${callBtn()}</div></div></section>`,
   };
-  const guides = makeGuides(cfg, { t, G, rs, pic, waBtn, callBtn, facts, others, pages: [home, quad, kart, paint, arch, team, near, kannada] });
-  return [home, quad, kart, paint, arch, team, near, ...guides, kannada, lost];
+  const basePages = [home, quad, kart, paint, arch, team, near, kannada];
+  const guides = makeGuides(cfg, { t, G, rs, pic, waBtn, callBtn, facts, others, pages: basePages });
+  const existing = [...basePages, ...guides];
+  const seo = makeSeoPages(cfg, { t, G, rs, pic, waBtn, callBtn, facts, others }, existing);
+  const all = [...existing, ...seo.pages];
+
+  // Add reciprocal hreflang alternates automatically on any English page referenced by a Kannada page
+  const byPath = new Map(all.map((p) => [p.path, p]));
+  for (const p of all) {
+    if (p.lang === 'kn' && p.alternates) {
+      const en = p.alternates.find(([l]) => l === 'en-IN')?.[1];
+      const target = en && byPath.get(en);
+      if (target && !target.alternates) {
+        target.alternates = [['en-IN', target.path], ['kn', p.path]];
+      }
+    }
+  }
+  return [...all, lost];
 }

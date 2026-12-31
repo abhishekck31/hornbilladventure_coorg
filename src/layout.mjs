@@ -44,6 +44,7 @@ function business(cfg, base) {
   const id = base ? base + '/#park' : '#park';
   return {
     '@type': ['SportsActivityLocation', 'TouristAttraction'], '@id': id, name: PARK.name,
+    alternateName: ['Hornbill Adventures Coorg', 'Hornbill Adventure Park Kushalnagar'],
     description: 'Adventure park near Kushalnagar in Coorg with quad biking, mud karts, paintball, paintball target shooting, archery and air rifle shooting.',
     ...(base ? { url: base + '/', image: [base + '/img/share.jpg'] } : {}),
     telephone: cfg.phone, currenciesAccepted: 'INR',
@@ -70,6 +71,10 @@ export function jsonld(cfg, page, base) {
   if (page.guide && base) {
     graph.push({ '@type': 'Article', headline: page.h1, description: page.description, inLanguage: page.lang || 'en-IN', datePublished: page.published, dateModified: page.updated,
       mainEntityOfPage: base + page.path, image: [base + '/img/share.jpg'], author: { '@type': 'Organization', name: PARK.name, url: base + '/' }, publisher: { '@id': base + '/#park' } });
+  }
+  if (page.hubItems?.length && base) {
+    graph.push({ '@type': 'ItemList', name: page.h1, numberOfItems: page.hubItems.length,
+      itemListElement: page.hubItems.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: base + it.path })) });
   }
   if (page.faq?.length) graph.push({ '@type': 'FAQPage', mainEntity: page.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
@@ -100,7 +105,7 @@ ${alt}
 <meta property="og:type" content="${page.guide ? 'article' : 'website'}"><meta property="og:site_name" content="Hornbill Adventure Coorg"><meta property="og:locale" content="${kn ? 'kn_IN' : 'en_IN'}">
 <meta property="og:title" content="${esc(page.og || page.title)}"><meta property="og:description" content="${esc(page.description)}">
 ${url ? `<meta property="og:url" content="${url}">` : ''}<meta property="og:image" content="${base}/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The yard at Hornbill Adventure Coorg at dawn, with quad bikes in a row and misty Coorg hills behind">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(page.og || page.title)}"><meta name="twitter:description" content="${esc(page.description)}"><meta name="twitter:image" content="${base}/img/share.jpg">
 ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(cfg.googleSiteVerification)}">` : ''}
 <link rel="icon" href="/favicon.ico?v=063100" sizes="48x48"><link rel="icon" href="/favicon.svg?v=063100" type="image/svg+xml" sizes="any"><link rel="icon" href="/favicon.png?v=063100" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=063100"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
